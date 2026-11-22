@@ -20,8 +20,8 @@ RUN set -eux; \
         apk list --installed busybox >&2; \
         exit 1; \
     fi; \
-    apk upgrade --no-cache openssl zlib; \
-    apk list --installed busybox openssl zlib
+    apk upgrade --no-cache openssl zlib musl; \
+    apk list --installed busybox openssl zlib musl
 
 # Copy only manifests + prisma schema first for better dependency layer caching
 COPY package.json package-lock.json* ./
@@ -88,7 +88,7 @@ RUN set -eux; \
         apk list --installed busybox >&2; \
         exit 1; \
     fi; \
-    apk upgrade --no-cache openssl zlib; \
+    apk upgrade --no-cache openssl zlib musl; \
     rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx; \
     addgroup --system --gid 1001 nodejs; \
     adduser --system --uid 1001 nextjs
