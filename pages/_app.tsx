@@ -4,6 +4,7 @@ import { useRouter } from 'next/router';
 import { useEffect } from 'react';
 import ProtectedRoute from '../components/ProtectedRoute';
 import { ToastProvider } from '../components/ToastProvider';
+import { SeasonalThemeProvider } from '../components/SeasonalTheme';
 
 export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter();
@@ -37,9 +38,11 @@ export default function App({ Component, pageProps }: AppProps) {
   return (
     <ToastProvider>
       <ProtectedRoute>
-        <div className="container">
-          <Component {...pageProps} />
-        </div>
+        <SeasonalThemeProvider>
+          <div className="container">
+            <Component {...pageProps} />
+          </div>
+        </SeasonalThemeProvider>
       </ProtectedRoute>
     </ToastProvider>
   );

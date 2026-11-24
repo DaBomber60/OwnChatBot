@@ -14,6 +14,7 @@ import {
   DEFAULT_LORE_KEEP_ACTIVE_TURNS, LORE_KEEP_ACTIVE_MIN, LORE_KEEP_ACTIVE_MAX,
 } from '../lib/lorebook/constants';
 import { readLoreSettings } from '../lib/lorebook/settings';
+import { SEASONAL_THEME_OPTIONS, parseSeasonalThemeMode, type SeasonalThemeMode } from '../lib/seasonalTheme';
 
 /** Sentinel <option> value that switches the model field back to free text. */
 const CUSTOM_MODEL_OPTION = '__custom__';
@@ -60,6 +61,8 @@ interface SettingsState {
   // Picture generation (Cloudflare Workers AI)
   cloudflareAccountId: string;
   cloudflareApiToken: string;
+  // Appearance
+  seasonalTheme: SeasonalThemeMode;
 }
 
 const DEFAULT_SUMMARY_PROMPT = 'Create a brief, focused summary (~100 words) of the roleplay between {{char}} and {{user}}. Include:\\n\\n- Key events and decisions\\n- Important emotional moments\\n- Location/time changes\\n\\nRules: Only summarize provided transcript. No speculation. Single paragraph format.';
@@ -98,6 +101,7 @@ const initialSettingsState: SettingsState = {
   globalLoreEnabled: true,
   cloudflareAccountId: '',
   cloudflareApiToken: '',
+  seasonalTheme: 'auto',
 };
 
 // Maps the raw settings rows onto a complete SettingsState. Key insertion order matches
@@ -153,6 +157,7 @@ function settingsFromDb(db: Record<string, string>): SettingsState {
     globalLoreEnabled: lore.globalLoreDefault,
     cloudflareAccountId: db.cloudflareAccountId || '',
     cloudflareApiToken: db.cloudflareApiToken || '',
+    seasonalTheme: parseSeasonalThemeMode(db.seasonalTheme),
   };
 }
 
@@ -529,6 +534,7 @@ export default function SettingsPage() {
           // Saved regardless of Developer Mode, which only controls whether the fields are shown.
           cloudflareAccountId: state.cloudflareAccountId.trim(),
           cloudflareApiToken: state.cloudflareApiToken.trim(),
+          seasonalTheme: state.seasonalTheme,
         })
       });
       if (res.ok) {
@@ -1413,6 +1419,32 @@ export default function SettingsPage() {
           <button type="button" className="btn btn-secondary" onClick={() => router.push('/lorebooks')}>
             Manage Lorebooks →
           </button>
+        </div>
+
+        {/* Appearance */}
+        <div className="card settings-card">
+          <div className="card-header">
+            <h3 className="card-title">✨ Appearance</h3>
+            <p className="card-description">Seasonal decorations</p>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label" htmlFor="seasonal-theme">❄️ Seasonal theme</label>
+            <select
+              id="seasonal-theme"
+              className="form-select"
+              value={state.seasonalTheme}
+              onChange={e => dispatch({ type: 'SET_FIELD', field: 'seasonalTheme', value: e.target.value as SeasonalThemeMode })}
+            >
+              {SEASONAL_THEME_OPTIONS.map(option => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
+            <p className="settings-hint">
+              Falling snow and snow-capped boxes on the home, chat, persona, character and lorebook pages.
+              &quot;Always on&quot; is handy for a preview. Snowfall is skipped if your device asks for reduced motion.
+            </p>
+          </div>
         </div>
 
         {/* Advanced */}

@@ -547,6 +547,8 @@
 /* Utility classes */
 .flex { display: flex; }
 .flex-1 { flex: 1; }
+/* Lets a flex child shrink below its longest word instead of pushing siblings out of the row */
+.min-w-0 { min-width: 0; }
 .items-center { align-items: center; }
 .justify-center { justify-content: center; }
 .justify-between { justify-content: space-between; }

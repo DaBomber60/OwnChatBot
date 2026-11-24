@@ -12,6 +12,7 @@ import { useToast } from '../../components/ToastProvider';
 import { LorebookPicker } from '../../components/LorebookPicker';
 import { CharacterPicker } from '../../components/CharacterPicker';
 import { Avatar } from '../../components/Avatar';
+import { SnowCap } from '../../components/SeasonalTheme';
 import { characterAvatarUrl, groupAvatarUrl } from '../../lib/avatar';
 import { GLOBAL_LOREBOOK_ID } from '../../lib/lorebook/constants';
 
@@ -234,6 +235,7 @@ export default function ChatIndexPage() {
 
       {/* New Chat Section */}
       <div className="card mb-8">
+        <SnowCap />
         <div className="card-header">
           <h3 className="card-title">Create New Conversation</h3>
           <p className="card-description">Choose a character and persona to start chatting</p>
@@ -470,16 +472,18 @@ export default function ChatIndexPage() {
                             className={`flex items-center justify-between p-4 ${isExpanded ? 'pb-0' : ''}`}
                             onClick={() => toggleCharacterExpansion(characterGroup.character.id)}
                           >
-                            <div className="flex items-center gap-3">
+                            <div className="chat-group-title">
                               <Avatar name={characterGroup.character.name} src={characterAvatarUrl(characterGroup.character)} size="2.25rem" />
-                              <h4 className="text-lg font-semibold text-primary">
-                                {characterGroup.character.name}
-                              </h4>
-                              {characterGroup.character.profileName && (
-                                <span className="text-sm text-secondary italic">({characterGroup.character.profileName})</span>
-                              )}
+                              <div className="chat-group-name">
+                                <h4 className="text-lg font-semibold text-primary">
+                                  {characterGroup.character.name}
+                                </h4>
+                                {characterGroup.character.profileName && (
+                                  <span className="text-sm text-secondary italic">({characterGroup.character.profileName})</span>
+                                )}
+                              </div>
                             </div>
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-3 chat-group-meta">
                               {selectMode && (
                                 <button
                                   className="btn btn-secondary btn-small"

@@ -27,6 +27,7 @@ import type { Character, CharacterGroup } from '../../types/models';
 import { renderMultiline } from '../../components/RenderMultiline';
 import { useClickOutside } from '../../hooks/useClickOutside';
 import { PageHeader } from '../../components/PageHeader';
+import { SnowCap } from '../../components/SeasonalTheme';
 import { Modal } from '../../components/Modal';
 import { useToast } from '../../components/ToastProvider';
 import { DropdownMenu, DropdownMenuItem, DropdownMenuDivider, ConfirmDeleteItem } from '../../components/DropdownMenu';
@@ -1267,6 +1268,7 @@ export default function CharactersPage() {
       <PageHeader title="Characters" />
 
       <div className="card mb-6">
+        <SnowCap />
         <div className="card-header">
           <h3 className="card-title">Create New Character</h3>
           <p className="card-description">Design detailed AI characters with personalities and backgrounds</p>

@@ -1,0 +1,137 @@
+/* ==========================================================================
+   Seasonal theme: December snow (components/SeasonalTheme.tsx)
+   Both layers are decorative overlays: they never change layout or catch clicks.
+   ========================================================================== */
+
+/* --- Snow resting on the top edge of a box --- */
+.snow-cap {
+  position: absolute;
+  /* Covers the host's 1px top border; hosts with overflow: hidden simply clip that pixel. */
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 24px;
+  z-index: 2; /* above .chat-messages (z-index 1) */
+  overflow: hidden;
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  pointer-events: none;
+}
+
+.snow-cap svg {
+  display: block;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45));
+}
+
+.snow-cap-snow {
+  fill: #f1f5f9;
+}
+
+.snow-cap-shade {
+  fill: #94a3b8;
+}
+
+/* Cards aren't positioned by default; only capped ones need to be. */
+.card:has(> .snow-cap) {
+  position: relative;
+}
+
+/* Messages scroll under the chat box's cap, so back it with the box colour, fading out just below the
+   longest drips; text then disappears under the snow instead of showing between the drips. */
+.chat-container-fullscreen > .snow-cap {
+  height: 34px;
+  background: linear-gradient(to bottom, var(--bg-chat) 16px, transparent 34px);
+}
+
+/* Start the first message clear of that fade. */
+.chat-container-fullscreen:has(> .snow-cap) > .chat-messages {
+  padding-top: calc(var(--space-4) + 16px);
+}
+
+/* --- Background snowfall --- */
+
+/* A stacking context on body lets the layer sit behind page content but above the body's background. */
+body.has-snowfall {
+  isolation: isolate;
+}
+
+.snowfall {
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Behind the whole page */
+.snowfall--page {
+  position: fixed;
+}
+
+/* Inside a box, above its background but behind its content; only used on phones (below). */
+.snowfall--box {
+  position: absolute;
+  display: none;
+}
+
+.snowflake {
+  position: absolute;
+  top: -10px;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--opacity);
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.5);
+  animation:
+    snow-fall var(--fall) linear var(--delay) infinite,
+    snow-sway var(--sway) ease-in-out var(--delay) infinite alternate;
+  will-change: transform;
+}
+
+@keyframes snow-fall {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--drift), calc(100vh + 20px), 0); }
+}
+
+@keyframes snow-sway {
+  from { translate: -6px 0; }
+  to { translate: 6px 0; }
+}
+
+/* Fewer flakes on phones */
+@media (max-width: 640px) {
+  .snowflake:nth-child(n + 25) {
+    display: none;
+  }
+}
+
+@media (max-width: 800px) {
+  /* The chat box fills the screen here, so the snow falls inside it instead of behind the page,
+     keeping it out of the header and the gaps around it. Message bubbles and the composer stay
+     solid, so the snow only shows between messages. */
+  body.chat-page-active .snowfall--page {
+    display: none;
+  }
+
+  .chat-container-fullscreen > .snowfall--box {
+    display: block;
+  }
+
+  /* Editing reclaims every pixel above the keyboard; don't cover the top of the edit box. */
+  .chat-page.editing-compact .snow-cap {
+    display: none;
+  }
+
+  .chat-page.editing-compact .chat-container-fullscreen > .chat-messages {
+    padding-top: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall,
+  .chat-container-fullscreen > .snowfall--box {
+    display: none;
+  }
+}

@@ -7,6 +7,7 @@ import { fetcher } from '../lib/fetcher';
 import { formatRelativeTime, textSnippet } from '../lib/displayFormat';
 import { characterAvatarUrl } from '../lib/avatar';
 import { Avatar } from '../components/Avatar';
+import { SnowCap } from '../components/SeasonalTheme';
 import type { Session } from '../types/models';
 
 const RECENT_COUNT = 3;
@@ -125,6 +126,7 @@ export default function Home() {
 
       <div className="home">
         <section className="home-hero">
+          <SnowCap />
           <h1 className="home-title">OwnChatBot</h1>
           <p className="home-tagline">Create engaging conversations with AI characters using personalized personas</p>
           <div className="home-hero-actions">
