@@ -20,6 +20,13 @@ describe('activeSeasonalTheme', () => {
     expect(activeSeasonalTheme('on', '/', date(0, 8))).toBeNull();
   });
 
+  it('shows Halloween for the last week of October', () => {
+    expect(activeSeasonalTheme('on', '/', date(9, 23))).toBeNull();
+    expect(activeSeasonalTheme('on', '/', date(9, 24))).toBe('halloween');
+    expect(activeSeasonalTheme('on', '/', date(9, 31))).toBe('halloween');
+    expect(activeSeasonalTheme('on', '/', date(10, 1))).toBeNull();
+  });
+
   it('applies to the themed pages, including dynamic routes, and nowhere else', () => {
     for (const page of ['/chat', '/chat/[id]', '/personas', '/characters', '/lorebooks', '/lorebooks/[id]']) {
       expect(activeSeasonalTheme('on', page, DECEMBER_1)).toBe('christmas');

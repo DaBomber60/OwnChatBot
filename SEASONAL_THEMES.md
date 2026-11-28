@@ -12,10 +12,13 @@ Themes follow calendar dates rather than seasons, because seasons flip between h
 - **Pages**: themes show on Home, `/chat`, `/chat/[id]`, `/personas`, `/characters`, `/lorebooks` and
   `/lorebooks/[id]` (`SEASONAL_THEME_PAGES`).
 - **Drawings**: `components/seasonal/<Theme>.tsx` draws the theme's pieces, and `styles/seasonal-<theme>.css`
-  styles them. `components/SeasonalTheme.tsx` places them: `SeasonalCap` (the top edge of each page's main box),
-  `SeasonalBoxLayer` (inside the chat box on phones), `SeasonalHeroOrnament` (the home hero) and
-  `SeasonalAvatarAccessory` (a random home page avatar), plus the backdrop behind the page.
-- **Reusable pieces**: `FallingLayer` (snow, confetti, ...) and `Fireworks` (bursts at configurable spots).
+  styles them. `components/SeasonalTheme.tsx` places them: `SeasonalCap` (the top edge of each page's main box, plus
+  `.seasonal-corners` for decorations in its top corners, behind the content), `SeasonalBoxLayer` (inside the chat
+  box on phones), `SeasonalHeroOrnament` (the home hero) and `SeasonalAvatarAccessory` (a random home page avatar),
+  plus the backdrop behind the page.
+- **Reusable pieces**: `FallingLayer` (snow, confetti, leaves, ...) and `Fireworks` (bursts at configurable spots).
+  Moving layers take a `placement` (`page`, `box` or `hero`) and share the `.seasonal-layer` rules, which hide them
+  for reduced motion and move them into the chat box on phones.
 - **Root attribute**: while a theme is showing, `<html data-seasonal-theme="<id>">` is set, so CSS can restyle
   anything under `[data-seasonal-theme='<id>']`.
 - **Shared hooks every theme should style**:
@@ -49,16 +52,20 @@ Themes follow calendar dates rather than seasons, because seasons flip between h
 | Party hat on a random home page avatar | Done |
 | Gold-striped border on "Start a Chat" and a gold loading spinner | Done |
 
+## Halloween (October 24-31)
+
+| Idea | Status |
+| --- | --- |
+| Falling autumn leaves (pointed and maple) behind pages, and inside the chat box on phones | Done |
+| Bats now and then flapping across the background | Done |
+| Orange, black and striped bunting hanging from the top edge of each page's main box | Done |
+| Large cobwebs in the top corners of each page's main box, behind the content | Done |
+| A cluster of flickering candles standing on the bottom-left edge of the home hero | Done |
+| A glowing jack-o'-lantern standing on the bottom-right edge of the home hero | Done |
+| Witch hat on a random home page avatar | Done |
+| Orange-and-black striped border on "Start a Chat" and an orange-and-black loading spinner | Done |
+
 ## Ideas for other themes
-
-### Halloween (late October)
-
-- Window: October 24-31, or all of October.
-- Falling layer: a few bats or drifting leaves instead of snow.
-- Top edge: cobwebs in the corners of the main boxes.
-- Palette: orange and purple accents.
-- Spinner: orange and black stripes, or a small jack-o'-lantern.
-- Home extra: a witch hat in place of the Santa hat.
 
 ### Valentine's Day (February 7-14)
 

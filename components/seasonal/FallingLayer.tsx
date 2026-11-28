@@ -1,18 +1,18 @@
 import type { CSSProperties } from 'react';
+import { layerClassName, type LayerPlacement } from './drawing';
 
 interface FallingLayerProps {
   /** CSS variables for each piece (see the piece's styles). */
   pieces: readonly CSSProperties[];
-  /** `snowflake`, `confetti`, ... */
+  /** `snowflake`, `confetti`, `leaf`, ... */
   pieceClassName: string;
-  /** `seasonal-fall--page` (behind the whole page) or `seasonal-fall--box` (inside a box; phones only). */
-  className: string;
+  placement: LayerPlacement;
 }
 
-/** Pieces drifting down behind the page or a box's content. Hidden for reduced motion. */
-export function FallingLayer({ pieces, pieceClassName, className }: FallingLayerProps) {
+/** Pieces drifting down behind the content. Hidden for reduced motion. */
+export function FallingLayer({ pieces, pieceClassName, placement }: FallingLayerProps) {
   return (
-    <div className={`seasonal-fall ${className}`} aria-hidden="true">
+    <div className={layerClassName(placement, 'seasonal-fall')} aria-hidden="true">
       {pieces.map((style, i) => <span key={i} className={pieceClassName} style={style} />)}
     </div>
   );

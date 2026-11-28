@@ -17,3 +17,13 @@ export function seededRandom(seed: number) {
 export function round(value: number, places = 2): number {
   return Number(value.toFixed(places));
 }
+
+/**
+ * Where a moving layer plays, behind the content: `page` (the whole viewport), `box` (inside the chat box; phones
+ * only) or `hero` (inside the home hero). See `.seasonal-layer` in seasonal.css.
+ */
+export type LayerPlacement = 'page' | 'box' | 'hero';
+
+export function layerClassName(placement: LayerPlacement, kind: string): string {
+  return `seasonal-layer seasonal-layer--${placement} ${kind}`;
+}

@@ -1,0 +1,306 @@
+/* ==========================================================================
+   Seasonal theme: Halloween (components/seasonal/Halloween.tsx)
+   October 24-31.
+   ========================================================================== */
+
+[data-seasonal-theme='halloween'] {
+  --spinner-fill: repeating-conic-gradient(#f26a1f 0 30deg, #121212 0 60deg);
+  --spinner-thickness: 3px;
+  --seasonal-cta-border: repeating-linear-gradient(-45deg, #f26a1f 0 6px, #121212 6px 12px);
+}
+
+/* --- Bunting and cobwebs on the top edge of a box --- */
+.bunting {
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.55));
+}
+
+/* A faint hem so the black pennants still show on dark boxes */
+.bunting-hem {
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+
+.bunting-cord {
+  fill: none;
+  stroke: #52525b;
+  stroke-width: 1.4;
+}
+
+.cobweb {
+  position: absolute;
+  top: 0;
+  width: 90px;
+  height: 90px;
+}
+
+.cobweb--left {
+  left: 0;
+}
+
+.cobweb--right {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.cobweb path {
+  fill: none;
+  stroke: rgba(226, 232, 240, 0.42);
+  stroke-width: 0.9;
+}
+
+/* --- Falling leaves --- */
+.leaf {
+  position: absolute;
+  top: -24px;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  opacity: var(--opacity);
+  animation:
+    fall-down var(--fall) linear var(--delay) infinite,
+    fall-sway var(--sway) ease-in-out var(--delay) infinite alternate;
+  will-change: transform;
+}
+
+/* A pointed leaf with a midrib running tip to tip; it rocks as it falls. */
+.leaf::before {
+  --leaf-fill: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--color), #fde68a 30%),
+    var(--color) 50%,
+    color-mix(in srgb, var(--color), #000 25%)
+  );
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 0 85% 0 85%;
+  background:
+    linear-gradient(45deg, transparent 46%, rgba(67, 20, 7, 0.45) 48% 52%, transparent 54%),
+    var(--leaf-fill);
+  animation: leaf-flutter var(--spin) ease-in-out var(--delay) infinite alternate;
+}
+
+/* Two in five are maple leaves. */
+.leaf:nth-child(5n + 1)::before,
+.leaf:nth-child(5n + 3)::before {
+  border-radius: 0;
+  background:
+    linear-gradient(90deg, transparent 47%, rgba(67, 20, 7, 0.45) 48.5% 51.5%, transparent 53%),
+    var(--leaf-fill);
+  clip-path: polygon(
+    50% 0, 59% 20%, 72% 14%, 68% 34%, 92% 26%, 84% 44%, 100% 50%, 78% 60%, 82% 72%, 60% 66%, 54% 82%, 52% 100%,
+    48% 100%, 46% 82%, 40% 66%, 18% 72%, 22% 60%, 0 50%, 16% 44%, 8% 26%, 32% 34%, 28% 14%, 41% 20%
+  );
+}
+
+@keyframes leaf-flutter {
+  from { transform: rotate3d(var(--axis-x), var(--axis-y), 1, -55deg); }
+  to { transform: rotate3d(var(--axis-x), var(--axis-y), 1, 75deg); }
+}
+
+/* --- Bats: each lane spans the layer; the bat crosses it in the first 30% of its period, then waits offscreen --- */
+.bat-flight {
+  position: absolute;
+  top: var(--y);
+  left: 0;
+  width: 100%;
+  /* -1 mirrors the lane, so the bat flies right to left. */
+  scale: var(--direction) 1;
+  animation: bat-cross var(--period) linear var(--delay) infinite;
+}
+
+.bat {
+  position: absolute;
+  left: calc(var(--size) * -1.4);
+  width: var(--size);
+  height: calc(var(--size) / 2);
+  overflow: visible;
+  /* Dusky purple rather than black, so they show against the dark page */
+  fill: #4a3a6b;
+  filter: drop-shadow(0 0 3px rgba(167, 139, 250, 0.35));
+  animation: bat-bob 1.8s ease-in-out infinite alternate;
+}
+
+.bat-wings {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: bat-flap 0.05s ease-in-out infinite alternate;
+}
+
+@keyframes bat-cross {
+  from { transform: translateX(0); }
+  30%, to { transform: translateX(calc(100% + 96px)); }
+}
+
+@keyframes bat-bob {
+  from { transform: translateY(-9px); }
+  to { transform: translateY(9px); }
+}
+
+@keyframes bat-flap {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(-0.5); }
+}
+
+/* --- Home page --- */
+.halloween-candles,
+.jack-o-lantern {
+  position: absolute;
+  /* Standing on the hero's bottom edge */
+  bottom: 0;
+  z-index: 1;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+  pointer-events: none;
+}
+
+.halloween-candles {
+  left: var(--space-5);
+  width: 62px;
+  height: 70px;
+}
+
+.jack-o-lantern {
+  right: var(--space-5);
+  width: 80px;
+  height: 57px;
+}
+
+.candle-rim,
+.candle-drips {
+  fill: #fffaf0;
+}
+
+.candle-wick {
+  fill: none;
+  stroke: #292524;
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.candle-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: flame-flicker 1.4s ease-in-out infinite alternate;
+}
+
+.candle-flame--2 {
+  animation-duration: 1.1s;
+  animation-delay: -0.4s;
+}
+
+.candle-flame--3 {
+  animation-duration: 1.7s;
+  animation-delay: -0.9s;
+}
+
+.candle-glow,
+.pumpkin-glow,
+.pumpkin-face {
+  animation: glow-flicker 1.9s ease-in-out infinite alternate;
+}
+
+.candle-glow--2 {
+  animation-duration: 1.5s;
+  animation-delay: -0.7s;
+}
+
+.candle-glow--3 {
+  animation-duration: 2.3s;
+  animation-delay: -1.1s;
+}
+
+.pumpkin-glow,
+.pumpkin-face {
+  animation-duration: 2.4s;
+}
+
+@keyframes flame-flicker {
+  0% { transform: scale(1, 1) skewX(0deg); }
+  25% { transform: scale(0.94, 1.08) skewX(-3deg); }
+  50% { transform: scale(1.04, 0.94) skewX(2deg); }
+  75% { transform: scale(0.97, 1.1) skewX(-1.5deg); }
+  100% { transform: scale(1.02, 0.97) skewX(2.5deg); }
+}
+
+@keyframes glow-flicker {
+  0% { opacity: 0.85; }
+  30% { opacity: 0.6; }
+  55% { opacity: 1; }
+  80% { opacity: 0.7; }
+  100% { opacity: 0.9; }
+}
+
+.pumpkin-rib {
+  stroke: #7c2d12;
+  stroke-width: 0.8;
+}
+
+.pumpkin-stem {
+  fill: #4d5d1f;
+  stroke: #2f3a12;
+  stroke-width: 0.6;
+}
+
+.witch-hat {
+  position: absolute;
+  top: -52%;
+  left: -6%;
+  width: 100%;
+  transform: rotate(-10deg);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+  pointer-events: none;
+}
+
+.witch-hat-cone {
+  fill: #4c1d95;
+}
+
+.witch-hat-brim {
+  fill: #3b0764;
+  stroke: #7c3aed;
+  stroke-width: 0.8;
+}
+
+.witch-hat-band {
+  fill: #f26a1f;
+}
+
+.witch-hat-buckle {
+  fill: none;
+  stroke: #fbbf24;
+  stroke-width: 1.2;
+}
+
+@media (max-width: 640px) {
+  /* The Start a Chat button spans the hero here, so the candles and pumpkin sit in extra room below it. */
+  .home-hero:has(> .halloween-candles) {
+    padding-bottom: calc(var(--space-8) + 20px);
+  }
+
+  .halloween-candles {
+    left: var(--space-3);
+    width: 39px;
+    height: 44px;
+  }
+
+  .jack-o-lantern {
+    right: var(--space-3);
+    width: 56px;
+    height: 40px;
+  }
+
+  .cobweb {
+    width: 66px;
+    height: 66px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candle-flame,
+  .candle-glow,
+  .pumpkin-glow,
+  .pumpkin-face {
+    animation: none;
+  }
+}

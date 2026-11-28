@@ -10,7 +10,7 @@ export const SEASONAL_THEME_OPTIONS: ReadonlyArray<{ value: SeasonalThemeMode; l
   { value: 'off', label: 'Off' },
 ];
 
-export type SeasonalThemeId = 'new-year' | 'christmas';
+export type SeasonalThemeId = 'halloween' | 'new-year' | 'christmas';
 
 /** A date on the device's local calendar. `month` is a JavaScript month index (0 = January). */
 export interface CalendarDate {
@@ -37,6 +37,7 @@ export const SEASONAL_THEME_PAGES: ReadonlySet<string> = new Set([
 
 /** Checked in order; the first theme in season wins. */
 export const SEASONAL_THEMES: ReadonlyArray<SeasonalThemeDefinition> = [
+  { id: 'halloween', inSeason: ({ month, day }) => month === 9 && day >= 24 },
   // Ahead of Christmas so New Year's Eve gets the New Year theme.
   { id: 'new-year', inSeason: ({ month, day }) => (month === 11 && day === 31) || (month === 0 && day <= 7) },
   { id: 'christmas', inSeason: ({ month }) => month === 11 },

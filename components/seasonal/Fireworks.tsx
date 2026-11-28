@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { layerClassName, type LayerPlacement } from './drawing';
 
 export interface FireworkShow {
   /** Where the burst happens, as percentages of the layer. */
@@ -20,13 +21,10 @@ export interface FireworkShow {
 const SPARK_COUNT = 16;
 const SPARKS = Array.from({ length: SPARK_COUNT }, (_, i) => ({ '--angle': `${(i * 360) / SPARK_COUNT}deg` }) as CSSProperties);
 
-/**
- * Rockets rising and bursting behind the content of the page or a box. `className` picks the placement:
- * `fireworks--page`, `fireworks--box` (phones only) or `fireworks--hero`. Hidden for reduced motion.
- */
-export function Fireworks({ shows, className }: { shows: readonly FireworkShow[]; className: string }) {
+/** Rockets rising and bursting behind the content. Hidden for reduced motion. */
+export function Fireworks({ shows, placement }: { shows: readonly FireworkShow[]; placement: LayerPlacement }) {
   return (
-    <div className={`fireworks ${className}`} aria-hidden="true">
+    <div className={layerClassName(placement, 'fireworks')} aria-hidden="true">
       {shows.map((show, i) => (
         <div
           key={i}
