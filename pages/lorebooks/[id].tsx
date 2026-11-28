@@ -7,7 +7,7 @@ import { fetcher, strictFetcher, sendJson, FetchError } from '../../lib/fetcher'
 import { readLoreSettings } from '../../lib/lorebook/settings';
 import type { LoreEntry, LorebookDetail } from '../../types/models';
 import { PageHeader } from '../../components/PageHeader';
-import { SnowCap } from '../../components/SeasonalTheme';
+import { SeasonalCap } from '../../components/SeasonalTheme';
 import { useToast } from '../../components/ToastProvider';
 import { useClickOutside } from '../../hooks/useClickOutside';
 import { DropdownMenu, DropdownMenuItem, DropdownMenuDivider, ConfirmDeleteItem } from '../../components/DropdownMenu';
@@ -153,7 +153,7 @@ export default function LorebookDetailPage() {
       <PageHeader title={`${isGlobal ? '🌐' : '📖'} ${lorebook.name}`} back={BACK} />
 
       <div className={`card mb-6${isGlobal ? ' lore-global-card' : ''}${editingDetails ? ' lore-editor' : ''}`}>
-        <SnowCap />
+        <SeasonalCap />
         {editingDetails ? (
           <form onSubmit={saveDetails}>
             <div className="form-group">

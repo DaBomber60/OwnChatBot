@@ -1,0 +1,144 @@
+/* ==========================================================================
+   Seasonal theme: Christmas (components/seasonal/Christmas.tsx)
+   December 1-30 (New Year takes over on the 31st).
+   ========================================================================== */
+
+[data-seasonal-theme='christmas'] {
+  --spinner-fill: repeating-conic-gradient(#dc2626 0 30deg, #f8fafc 0 60deg);
+  --spinner-thickness: 3px;
+  --seasonal-cta-border: repeating-linear-gradient(-45deg, #dc2626 0 6px, #f8fafc 6px 12px);
+}
+
+/* --- Snow and fairy lights on the top edge of a box --- */
+.snow-cap-drift {
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45));
+}
+
+.snow-cap-shade {
+  fill: #94a3b8;
+}
+
+.fairy-wire {
+  fill: none;
+  stroke: #3f6b4a;
+  stroke-width: 1;
+}
+
+.fairy-sockets {
+  fill: #2f4f38;
+}
+
+.fairy-bulbs {
+  animation: fairy-twinkle 2.8s ease-in-out infinite alternate;
+}
+
+.fairy-bulbs--2 {
+  animation-duration: 3.4s;
+  animation-delay: -1.3s;
+}
+
+.fairy-bulbs--3 {
+  animation-duration: 2.3s;
+  animation-delay: -0.6s;
+}
+
+@keyframes fairy-twinkle {
+  from { opacity: 1; }
+  to { opacity: 0.35; }
+}
+
+/* --- Falling snow --- */
+.snowflake {
+  position: absolute;
+  top: -10px;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--opacity);
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.5);
+  animation:
+    fall-down var(--fall) linear var(--delay) infinite,
+    fall-sway var(--sway) ease-in-out var(--delay) infinite alternate;
+  will-change: transform;
+}
+
+/* --- Home page --- */
+.seasonal-holly {
+  position: absolute;
+  top: 0;
+  left: var(--space-4);
+  z-index: 3;
+  width: 90px;
+  height: 60px;
+  transform: rotate(-6deg);
+  transform-origin: top left;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+
+.holly-leaf {
+  fill: #15803d;
+  stroke: #14532d;
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+
+.holly-vein {
+  fill: none;
+  stroke: #14532d;
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+.holly-berry {
+  fill: #dc2626;
+  stroke: #991b1b;
+  stroke-width: 0.5;
+}
+
+.holly-shine {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.75);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+.santa-hat {
+  position: absolute;
+  top: -45%;
+  left: -8%;
+  width: 92%;
+  transform: rotate(-16deg);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+
+.santa-hat-body {
+  fill: #dc2626;
+}
+
+.santa-hat-fur {
+  fill: #f8fafc;
+}
+
+@media (max-width: 640px) {
+  .seasonal-holly {
+    left: var(--space-2);
+    transform: rotate(-6deg) scale(0.85);
+  }
+}
+
+@media (max-width: 800px) {
+  /* Tucks the top of the snow under the chat box's edge, so no sliver of scrolled text shows above it. */
+  .chat-container-fullscreen > .seasonal-cap--christmas {
+    top: -3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fairy-bulbs {
+    animation: none;
+  }
+}

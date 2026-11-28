@@ -101,7 +101,7 @@ const initialSettingsState: SettingsState = {
   globalLoreEnabled: true,
   cloudflareAccountId: '',
   cloudflareApiToken: '',
-  seasonalTheme: 'auto',
+  seasonalTheme: 'on',
 };
 
 // Maps the raw settings rows onto a complete SettingsState. Key insertion order matches
@@ -1429,7 +1429,7 @@ export default function SettingsPage() {
           </div>
 
           <div className="form-group">
-            <label className="form-label" htmlFor="seasonal-theme">❄️ Seasonal theme</label>
+            <label className="form-label" htmlFor="seasonal-theme">Seasonal themes</label>
             <select
               id="seasonal-theme"
               className="form-select"
@@ -1440,10 +1440,6 @@ export default function SettingsPage() {
                 <option key={option.value} value={option.value}>{option.label}</option>
               ))}
             </select>
-            <p className="settings-hint">
-              Falling snow and snow-capped boxes on the home, chat, persona, character and lorebook pages.
-              &quot;Always on&quot; is handy for a preview. Snowfall is skipped if your device asks for reduced motion.
-            </p>
           </div>
         </div>
 

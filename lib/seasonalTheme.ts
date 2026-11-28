@@ -1,17 +1,31 @@
-/** Seasonal decorations (currently the December snow theme). Client-safe. */
+/** Seasonal themes: date-based decorations, switched on or off together from Settings. Client-safe. */
 
-export type SeasonalThemeMode = 'auto' | 'on' | 'off';
+/** Seasonal themes are all on (each in its own season) or all off. */
+export type SeasonalThemeMode = 'on' | 'off';
 
 export const SEASONAL_THEME_SETTING = 'seasonalTheme';
 
 export const SEASONAL_THEME_OPTIONS: ReadonlyArray<{ value: SeasonalThemeMode; label: string }> = [
-  { value: 'auto', label: 'Snow in December' },
-  { value: 'on', label: 'Always on' },
+  { value: 'on', label: 'On' },
   { value: 'off', label: 'Off' },
 ];
 
-/** Router pathnames (Next's `router.pathname`, with route params unfilled) that get the snow theme. */
-export const CHRISTMAS_THEME_PAGES: ReadonlySet<string> = new Set([
+export type SeasonalThemeId = 'new-year' | 'christmas';
+
+/** A date on the device's local calendar. `month` is a JavaScript month index (0 = January). */
+export interface CalendarDate {
+  year: number;
+  month: number;
+  day: number;
+}
+
+interface SeasonalThemeDefinition {
+  id: SeasonalThemeId;
+  inSeason: (today: CalendarDate) => boolean;
+}
+
+/** Router pathnames (Next's `router.pathname`, with route params unfilled) that get seasonal themes. */
+export const SEASONAL_THEME_PAGES: ReadonlySet<string> = new Set([
   '/',
   '/chat',
   '/chat/[id]',
@@ -21,12 +35,30 @@ export const CHRISTMAS_THEME_PAGES: ReadonlySet<string> = new Set([
   '/lorebooks/[id]',
 ]);
 
-export function parseSeasonalThemeMode(value: unknown): SeasonalThemeMode {
-  return value === 'on' || value === 'off' ? value : 'auto';
+/** Checked in order; the first theme in season wins. */
+export const SEASONAL_THEMES: ReadonlyArray<SeasonalThemeDefinition> = [
+  // Ahead of Christmas so New Year's Eve gets the New Year theme.
+  { id: 'new-year', inSeason: ({ month, day }) => (month === 11 && day === 31) || (month === 0 && day <= 7) },
+  { id: 'christmas', inSeason: ({ month }) => month === 11 },
+];
+
+/** Fireworks join the New Year theme on New Year's Day. */
+export function isNewYearsDay({ month, day }: CalendarDate): boolean {
+  return month === 0 && day === 1;
 }
 
-/** `month` is a JavaScript month index (0 = January), taken from the device's local date. */
-export function isChristmasThemeActive(mode: SeasonalThemeMode, pathname: string, month: number): boolean {
-  if (mode === 'off' || !CHRISTMAS_THEME_PAGES.has(pathname)) return false;
-  return mode === 'on' || month === 11;
+/** The year being welcomed: next year on New Year's Eve, the current year in January. */
+export function welcomedYear({ year, month }: CalendarDate): number {
+  return month === 11 ? year + 1 : year;
+}
+
+/** Only an explicit "off" turns themes off; missing and older saved values ('auto', 'on') mean on. */
+export function parseSeasonalThemeMode(value: unknown): SeasonalThemeMode {
+  return value === 'off' ? 'off' : 'on';
+}
+
+/** The theme to show on a page on the given date, or null for none. */
+export function activeSeasonalTheme(mode: SeasonalThemeMode, pathname: string, today: CalendarDate): SeasonalThemeId | null {
+  if (mode === 'off' || !SEASONAL_THEME_PAGES.has(pathname)) return null;
+  return SEASONAL_THEMES.find(theme => theme.inSeason(today))?.id ?? null;
 }

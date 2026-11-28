@@ -7,7 +7,7 @@ import { strictFetcher, sendJson } from '../../lib/fetcher';
 import { GLOBAL_LOREBOOK_ID } from '../../lib/lorebook/constants';
 import type { LorebookDetail, LorebookSummary } from '../../types/models';
 import { PageHeader } from '../../components/PageHeader';
-import { SnowCap } from '../../components/SeasonalTheme';
+import { SeasonalCap } from '../../components/SeasonalTheme';
 import { useToast } from '../../components/ToastProvider';
 import { useClickOutside } from '../../hooks/useClickOutside';
 import { DropdownMenu, DropdownMenuItem, DropdownMenuDivider, ConfirmDeleteItem } from '../../components/DropdownMenu';
@@ -98,7 +98,7 @@ export default function LorebooksPage() {
       <PageHeader title="Lorebooks" />
 
       <div className="card mb-6">
-        <SnowCap />
+        <SeasonalCap />
         <div className="card-header">
           <h3 className="card-title">Create New Lorebook</h3>
           <p className="card-description">Collections of world info added to your chats when they&apos;re relevant</p>

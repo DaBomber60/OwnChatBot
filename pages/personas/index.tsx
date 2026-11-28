@@ -6,7 +6,7 @@ import type { Persona } from '../../types/models';
 import { renderMultiline } from '../../components/RenderMultiline';
 import { useClickOutside } from '../../hooks/useClickOutside';
 import { PageHeader } from '../../components/PageHeader';
-import { SnowCap } from '../../components/SeasonalTheme';
+import { SeasonalCap } from '../../components/SeasonalTheme';
 import { Modal } from '../../components/Modal';
 import { useToast } from '../../components/ToastProvider';
 import { DropdownMenu, DropdownMenuItem, DropdownMenuDivider, ConfirmDeleteItem } from '../../components/DropdownMenu';
@@ -136,7 +136,7 @@ export default function PersonasPage() {
       <PageHeader title="Personas" />
 
       <div className="card mb-6">
-        <SnowCap />
+        <SeasonalCap />
         <div className="card-header">
           <h3 className="card-title">Create New Persona</h3>
           <p className="card-description">Define AI personalities for different conversation styles</p>

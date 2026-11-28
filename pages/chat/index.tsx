@@ -12,7 +12,7 @@ import { useToast } from '../../components/ToastProvider';
 import { LorebookPicker } from '../../components/LorebookPicker';
 import { CharacterPicker } from '../../components/CharacterPicker';
 import { Avatar } from '../../components/Avatar';
-import { SnowCap } from '../../components/SeasonalTheme';
+import { SeasonalCap } from '../../components/SeasonalTheme';
 import { characterAvatarUrl, groupAvatarUrl } from '../../lib/avatar';
 import { GLOBAL_LOREBOOK_ID } from '../../lib/lorebook/constants';
 
@@ -235,7 +235,7 @@ export default function ChatIndexPage() {
 
       {/* New Chat Section */}
       <div className="card mb-8">
-        <SnowCap />
+        <SeasonalCap />
         <div className="card-header">
           <h3 className="card-title">Create New Conversation</h3>
           <p className="card-description">Choose a character and persona to start chatting</p>

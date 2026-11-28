@@ -20,7 +20,7 @@ import { TruncationModal, type TruncationInfo } from '../../components/chat/Trun
 import { ContextWarningModal } from '../../components/chat/ContextWarningModal';
 import { LoreTriggeredBadge } from '../../components/chat/LoreTriggeredBadge';
 import { LoreDetailsModal } from '../../components/chat/LoreDetailsModal';
-import { BoxSnowfall, SnowCap } from '../../components/SeasonalTheme';
+import { SeasonalBoxLayer, SeasonalCap } from '../../components/SeasonalTheme';
 import { LorebooksModal } from '../../components/chat/LorebooksModal';
 import { useToast } from '../../components/ToastProvider';
 import { downloadSessionLog } from '../../lib/chat/debugDownload';
@@ -2244,8 +2244,8 @@ export default function ChatSessionPage() {
         className="chat-container-fullscreen" 
         style={{ top: `${headerHeight}px` }}
       >
-        <SnowCap />
-        <BoxSnowfall />
+        <SeasonalCap />
+        <SeasonalBoxLayer />
         <div ref={containerRef} className="chat-messages">
           {messages.map((m, i) => {
             const isUser = m.role === 'user';

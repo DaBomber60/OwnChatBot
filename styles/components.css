@@ -594,13 +594,19 @@
 .generation-actions { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-4); }
 @media (min-width: 640px) { .generation-actions { flex-direction: row; } }
 
-/* Loading spinner (small) */
+/* Loading spinner (small): a ring cut out of --spinner-fill, which seasonal themes swap (seasonal.css). */
 .loading-spinner {
+  --spinner-ring: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--spinner-thickness, 2px)),
+    #000 calc(100% - var(--spinner-thickness, 2px) + 0.5px)
+  );
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(139,92,246,0.25);
-  border-top-color: var(--primary);
   border-radius: 50%;
+  background: var(--spinner-fill, conic-gradient(from -45deg, var(--primary) 0 90deg, rgba(139,92,246,0.25) 0));
+  -webkit-mask: var(--spinner-ring);
+  mask: var(--spinner-ring);
   animation: spin 0.75s linear infinite;
 }
 

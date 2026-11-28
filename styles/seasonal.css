@@ -1,16 +1,35 @@
 /* ==========================================================================
-   Seasonal theme: December snow (components/SeasonalTheme.tsx)
-   Both layers are decorative overlays: they never change layout or catch clicks.
+   Seasonal themes: shared pieces (components/SeasonalTheme.tsx, SEASONAL_THEMES.md)
+   Each theme's own look is in seasonal-<theme>.css. Decorations are overlays: they never catch clicks.
    ========================================================================== */
 
-/* --- Snow resting on the top edge of a box --- */
-.snow-cap {
+/* --- Shared hooks every theme restyles through variables on <html data-seasonal-theme> ---
+   --spinner-fill / --spinner-thickness: the .loading-spinner ring (components.css).
+   --seasonal-cta-border: the thick border on .seasonal-cta (the home page's Start a Chat button). */
+
+[data-seasonal-theme] .seasonal-cta {
+  --seasonal-cta-fill: var(--primary);
+  /* Grows outwards over the margin so the layout doesn't move. */
+  margin: -3px;
+  border: 4px solid transparent;
+  background:
+    linear-gradient(var(--seasonal-cta-fill), var(--seasonal-cta-fill)) padding-box,
+    var(--seasonal-cta-border, linear-gradient(var(--primary), var(--primary))) border-box;
+}
+
+[data-seasonal-theme] .seasonal-cta:hover {
+  --seasonal-cta-fill: var(--primary-hover);
+  border-color: transparent;
+}
+
+/* --- Decorations along the top edge of a box (SeasonalCap) --- */
+.seasonal-cap {
   position: absolute;
   /* Covers the host's 1px top border; hosts with overflow: hidden simply clip that pixel. */
   top: -1px;
   left: -1px;
   right: -1px;
-  height: 24px;
+  height: 32px;
   z-index: 2; /* above .chat-messages (z-index 1) */
   overflow: hidden;
   border-radius: inherit;
@@ -19,44 +38,39 @@
   pointer-events: none;
 }
 
-.snow-cap svg {
+.seasonal-cap svg {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: block;
-  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45));
 }
 
-.snow-cap-snow {
-  fill: #f1f5f9;
-}
-
-.snow-cap-shade {
-  fill: #94a3b8;
-}
-
-/* Cards aren't positioned by default; only capped ones need to be. */
-.card:has(> .snow-cap) {
+/* Room for the decorations above the box's first content. Cards aren't positioned by default. */
+.card:has(> .seasonal-cap) {
   position: relative;
+  padding-top: calc(var(--space-6) + var(--space-2));
 }
 
-/* Messages scroll under the chat box's cap, so back it with the box colour, fading out just below the
-   longest drips; text then disappears under the snow instead of showing between the drips. */
-.chat-container-fullscreen > .snow-cap {
-  height: 34px;
-  background: linear-gradient(to bottom, var(--bg-chat) 16px, transparent 34px);
+.chat-container-fullscreen:has(> .seasonal-cap) > .chat-messages {
+  padding-top: var(--space-8);
 }
 
-/* Start the first message clear of that fade. */
-.chat-container-fullscreen:has(> .snow-cap) > .chat-messages {
-  padding-top: calc(var(--space-4) + 16px);
+/* --- Avatar accessories (SeasonalAvatarAccessory) --- */
+.seasonal-accessory-host {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
 }
 
-/* --- Background snowfall --- */
+/* --- Moving layers: falling pieces (FallingLayer) and fireworks (Fireworks) --- */
 
-/* A stacking context on body lets the layer sit behind page content but above the body's background. */
-body.has-snowfall {
+/* A stacking context on body lets the layers sit behind page content but above the body's background. */
+body.has-seasonal-backdrop {
   isolation: isolate;
 }
 
-.snowfall {
+.seasonal-fall,
+.fireworks {
   inset: 0;
   z-index: -1;
   overflow: hidden;
@@ -64,63 +78,158 @@ body.has-snowfall {
 }
 
 /* Behind the whole page */
-.snowfall--page {
+.seasonal-fall--page,
+.fireworks--page {
   position: fixed;
 }
 
 /* Inside a box, above its background but behind its content; only used on phones (below). */
-.snowfall--box {
+.seasonal-fall--box,
+.fireworks--box {
   position: absolute;
   display: none;
 }
 
-.snowflake {
+/* Inside the home hero, behind its content */
+.fireworks--hero {
   position: absolute;
-  top: -10px;
-  left: var(--x);
-  width: var(--size);
-  height: var(--size);
-  border-radius: 50%;
-  background: #fff;
-  opacity: var(--opacity);
-  box-shadow: 0 0 4px rgba(255, 255, 255, 0.5);
-  animation:
-    snow-fall var(--fall) linear var(--delay) infinite,
-    snow-sway var(--sway) ease-in-out var(--delay) infinite alternate;
-  will-change: transform;
 }
 
-@keyframes snow-fall {
+.home-hero:has(> .fireworks--hero) {
+  isolation: isolate;
+}
+
+/* Falling pieces use these for their motion and set their own look. */
+@keyframes fall-down {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(var(--drift), calc(100vh + 20px), 0); }
 }
 
-@keyframes snow-sway {
+@keyframes fall-sway {
   from { translate: -6px 0; }
   to { translate: 6px 0; }
 }
 
-/* Fewer flakes on phones */
+/* --- Fireworks: a rocket rises, bursts into sparks with a flash, and the sparks sink as they fade --- */
+.firework {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+}
+
+.firework-rocket {
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 2px;
+  height: 14px;
+  border-radius: 1px;
+  background: linear-gradient(var(--color), transparent);
+  opacity: 0;
+  animation: firework-rocket var(--period) linear var(--delay) infinite;
+}
+
+.firework-burst {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: firework-drop var(--period) linear var(--delay) infinite;
+}
+
+.firework-burst::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--reach) * -0.7);
+  top: calc(var(--reach) * -0.7);
+  width: calc(var(--reach) * 1.4);
+  height: calc(var(--reach) * 1.4);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--color), transparent 65%);
+  opacity: 0;
+  animation: firework-flash var(--period) linear var(--delay) infinite;
+}
+
+.firework-spark {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, transparent, var(--color) 70%, #fff);
+  transform-origin: 0 50%;
+  opacity: 0;
+  animation: firework-spark var(--period) linear var(--delay) infinite;
+}
+
+/* A shorter inner ring of sparks */
+.firework-spark:nth-child(even) {
+  --spark-reach: 0.72;
+}
+
+@keyframes firework-rocket {
+  0% { opacity: 0; transform: translateY(var(--rise)); animation-timing-function: cubic-bezier(0.25, 0.6, 0.45, 1); }
+  3% { opacity: 0.9; }
+  20% { opacity: 0.9; transform: translateY(0); }
+  22%, 100% { opacity: 0; transform: translateY(0); }
+}
+
+@keyframes firework-flash {
+  0%, 20% { opacity: 0; transform: scale(0.2); }
+  23% { opacity: 0.35; transform: scale(1); }
+  45%, 100% { opacity: 0; transform: scale(1.3); }
+}
+
+@keyframes firework-spark {
+  0%, 20% {
+    opacity: 0;
+    transform: rotate(calc(var(--angle) + var(--tilt))) translateX(0) scaleX(0.3);
+    animation-timing-function: cubic-bezier(0.1, 0.75, 0.3, 1);
+  }
+  21% { opacity: 1; }
+  52% {
+    opacity: 0.85;
+    transform: rotate(calc(var(--angle) + var(--tilt))) translateX(calc(var(--reach) * var(--spark-reach, 1))) scaleX(1);
+  }
+  70%, 100% {
+    opacity: 0;
+    transform: rotate(calc(var(--angle) + var(--tilt))) translateX(calc(var(--reach) * var(--spark-reach, 1) * 1.1)) scaleX(0.4);
+  }
+}
+
+@keyframes firework-drop {
+  0%, 20% { transform: translateY(0); }
+  70%, 100% { transform: translateY(16px); }
+}
+
+/* Fewer falling pieces on phones */
 @media (max-width: 640px) {
-  .snowflake:nth-child(n + 25) {
+  .seasonal-fall > :nth-child(n + 25) {
     display: none;
   }
 }
 
 @media (max-width: 800px) {
-  /* The chat box fills the screen here, so the snow falls inside it instead of behind the page,
-     keeping it out of the header and the gaps around it. Message bubbles and the composer stay
-     solid, so the snow only shows between messages. */
-  body.chat-page-active .snowfall--page {
+  /* The chat box fills the screen here, so the moving layers play inside it instead of behind the page,
+     keeping them out of the header and the gaps around it. Message bubbles and the composer stay solid,
+     so they only show between messages. */
+  body.chat-page-active .seasonal-fall--page,
+  body.chat-page-active .fireworks--page {
     display: none;
   }
 
-  .chat-container-fullscreen > .snowfall--box {
+  .chat-container-fullscreen > .seasonal-fall--box,
+  .chat-container-fullscreen > .fireworks--box {
     display: block;
   }
 
+  /* Dimmer, since they're right behind the messages */
+  .chat-container-fullscreen > .fireworks--box {
+    opacity: 0.7;
+  }
+
   /* Editing reclaims every pixel above the keyboard; don't cover the top of the edit box. */
-  .chat-page.editing-compact .snow-cap {
+  .chat-page.editing-compact .seasonal-cap {
     display: none;
   }
 
@@ -130,8 +239,10 @@ body.has-snowfall {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .snowfall,
-  .chat-container-fullscreen > .snowfall--box {
+  .seasonal-fall,
+  .fireworks,
+  .chat-container-fullscreen > .seasonal-fall--box,
+  .chat-container-fullscreen > .fireworks--box {
     display: none;
   }
 }

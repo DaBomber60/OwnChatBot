@@ -7,7 +7,7 @@ import { fetcher } from '../lib/fetcher';
 import { formatRelativeTime, textSnippet } from '../lib/displayFormat';
 import { characterAvatarUrl } from '../lib/avatar';
 import { Avatar } from '../components/Avatar';
-import { SnowCap } from '../components/SeasonalTheme';
+import { SeasonalAvatarAccessory, SeasonalHeroOrnament, SeasonalCap } from '../components/SeasonalTheme';
 import type { Session } from '../types/models';
 
 const RECENT_COUNT = 3;
@@ -20,14 +20,15 @@ const TILES = [
   { href: '/settings', icon: '⚙️', title: 'Settings', desc: 'API keys, prompts and preferences' },
 ];
 
-function RecentChatCard({ session, now }: { session: Session; now: number }) {
+function RecentChatCard({ session, now, dressedUp }: { session: Session; now: number; dressedUp: boolean }) {
   const snippet = textSnippet(session.description);
   const profiles = [session.persona.profileName, session.character.profileName].filter(Boolean).join(' & ');
   const updated = new Date(session.updatedAt);
+  const avatar = <Avatar name={session.character.name} src={characterAvatarUrl(session.character)} size="2.75rem" />;
   return (
     <Link href={`/chat/${session.id}`} className="recent-card">
       <div className="recent-card-top">
-        <Avatar name={session.character.name} src={characterAvatarUrl(session.character)} size="2.75rem" />
+        {dressedUp ? <SeasonalAvatarAccessory>{avatar}</SeasonalAvatarAccessory> : avatar}
         <div className="recent-card-heading">
           <h3 className="recent-card-title">{session.character.name}</h3>
           <p className="recent-card-sub">with {session.persona.name}{profiles ? ` · ${profiles}` : ''}</p>
@@ -83,6 +84,8 @@ export default function Home() {
   const [dismissedThisSession, setDismissedThisSession] = useState(false);
   // Re-render periodically so "just now" ages without a reload.
   const [now, setNow] = useState(() => Date.now());
+  // Picks which recent chat's avatar wears the seasonal accessory, fresh on each visit.
+  const [accessorySeed] = useState(() => Math.random());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 60_000);
     return () => clearInterval(timer);
@@ -116,6 +119,7 @@ export default function Home() {
   }
 
   const recent = Array.isArray(sessions) ? sessions.slice(0, RECENT_COUNT) : [];
+  const accessoryIndex = Math.floor(accessorySeed * recent.length);
 
   return (
     <>
@@ -126,11 +130,12 @@ export default function Home() {
 
       <div className="home">
         <section className="home-hero">
-          <SnowCap />
+          <SeasonalCap />
+          <SeasonalHeroOrnament />
           <h1 className="home-title">OwnChatBot</h1>
           <p className="home-tagline">Create engaging conversations with AI characters using personalized personas</p>
           <div className="home-hero-actions">
-            <Link href="/chat" className="btn btn-primary btn-large">🚀 Start a Chat</Link>
+            <Link href="/chat" className="btn btn-primary btn-large seasonal-cta">🚀 Start a Chat</Link>
           </div>
         </section>
 
@@ -175,7 +180,9 @@ export default function Home() {
             {sessionsLoading && !sessions ? (
               Array.from({ length: RECENT_COUNT }, (_, i) => <RecentChatSkeleton key={i} />)
             ) : recent.length > 0 ? (
-              recent.map(session => <RecentChatCard key={session.id} session={session} now={now} />)
+              recent.map((session, i) => (
+                <RecentChatCard key={session.id} session={session} now={now} dressedUp={i === accessoryIndex} />
+              ))
             ) : (
               <div className="recent-empty">
                 <p className="text-secondary mb-4">No conversations yet. Pick a character and persona to begin.</p>
