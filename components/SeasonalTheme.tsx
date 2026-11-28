@@ -16,6 +16,8 @@ import { Fireworks } from './seasonal/Fireworks';
 import { Holly, SantaHat, SNOWFLAKES, SnowDrift } from './seasonal/Christmas';
 import { CONFETTI, HERO_FIREWORKS, HeroYear, PAGE_FIREWORKS, PartyHat, Tinsel } from './seasonal/NewYear';
 import { Bats, Bunting, Candles, Cobwebs, JackOLantern, LEAVES, WitchHat } from './seasonal/Halloween';
+import { BunnyEars, EasterGrass, PETALS } from './seasonal/Easter';
+import { CupidArrow, FLOATING_HEARTS, HeartGarland, Rose } from './seasonal/Valentines';
 
 // Each theme draws its own pieces (components/seasonal/<Theme>.tsx); the components below place them on the page.
 
@@ -135,13 +137,18 @@ function MovingLayers({ theme, placement, onHome }: MovingLayersProps) {
           <FallingLayer pieces={LEAVES} pieceClassName="leaf" placement={placement} />
         </>
       );
+    case 'easter':
+      return <FallingLayer pieces={PETALS} pieceClassName="petal" placement={placement} />;
+    case 'valentines':
+      return <FallingLayer pieces={FLOATING_HEARTS} pieceClassName="floating-heart" placement={placement} />;
   }
 }
 
 /**
  * Decorates the top edge of its parent: snow and fairy lights at Christmas, tinsel at New Year, bunting at
- * Halloween (plus cobwebs in the top corners, behind the content). Renders nothing outside a theme. Place it as the
- * first child of a box with rounded corners (the parent must be positioned, or a `.card`).
+ * Halloween (plus cobwebs in the top corners, behind the content), eggs in Easter grass at Easter, and a garland of
+ * hearts for Valentine's Day. Renders nothing outside a theme. Place it as the first child of a box with rounded
+ * corners (the parent must be positioned, or a `.card`).
  */
 export function SeasonalCap() {
   const theme = useSeasonalTheme();
@@ -152,6 +159,8 @@ export function SeasonalCap() {
         {theme === 'christmas' && <SnowDrift />}
         {theme === 'new-year' && <Tinsel />}
         {theme === 'halloween' && <Bunting />}
+        {theme === 'easter' && <EasterGrass />}
+        {theme === 'valentines' && <HeartGarland />}
       </div>
       {theme === 'halloween' && (
         <div className="seasonal-corners" aria-hidden="true">
@@ -164,8 +173,8 @@ export function SeasonalCap() {
 
 /**
  * Extras for the home page's hero: holly at Christmas; at New Year, the year in gold (in the flow, above the
- * title) and fireworks on New Year's Day; candles and a jack-o'-lantern at Halloween. Place it right after the
- * hero's SeasonalCap.
+ * title) and fireworks on New Year's Day; candles and a jack-o'-lantern at Halloween; a rose at Valentine's Day.
+ * Place it right after the hero's SeasonalCap.
  */
 export function SeasonalHeroOrnament() {
   const theme = useContext(SeasonalThemeContext);
@@ -186,12 +195,17 @@ export function SeasonalHeroOrnament() {
           <JackOLantern />
         </>
       );
+    case 'valentines':
+      return <Rose />;
     default:
       return null;
   }
 }
 
-/** Dresses an avatar for the season (a Santa hat, party hat or witch hat); renders the avatar unchanged otherwise. */
+/**
+ * Dresses an avatar for the season (a Santa hat, party hat, witch hat, bunny ears or Cupid's arrow); renders the
+ * avatar unchanged otherwise.
+ */
 export function SeasonalAvatarAccessory({ children }: { children: ReactNode }) {
   const theme = useSeasonalTheme();
   if (!theme) return children;
@@ -201,6 +215,8 @@ export function SeasonalAvatarAccessory({ children }: { children: ReactNode }) {
       {theme === 'christmas' && <SantaHat />}
       {theme === 'new-year' && <PartyHat />}
       {theme === 'halloween' && <WitchHat />}
+      {theme === 'easter' && <BunnyEars />}
+      {theme === 'valentines' && <CupidArrow />}
     </span>
   );
 }

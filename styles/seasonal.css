@@ -124,6 +124,12 @@ body.has-seasonal-backdrop {
   to { transform: translate3d(var(--drift), calc(100vh + 20px), 0); }
 }
 
+/* For pieces that float up instead: start them just below the layer (top: 100%). */
+@keyframes rise-up {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--drift), calc(-100vh - 40px), 0); }
+}
+
 @keyframes fall-sway {
   from { translate: calc(var(--sway-distance, 6px) * -1) 0; }
   to { translate: var(--sway-distance, 6px) 0; }

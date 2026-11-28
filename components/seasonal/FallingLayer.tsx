@@ -4,12 +4,12 @@ import { layerClassName, type LayerPlacement } from './drawing';
 interface FallingLayerProps {
   /** CSS variables for each piece (see the piece's styles). */
   pieces: readonly CSSProperties[];
-  /** `snowflake`, `confetti`, `leaf`, ... */
+  /** `snowflake`, `confetti`, `leaf`, `floating-heart`, ... */
   pieceClassName: string;
   placement: LayerPlacement;
 }
 
-/** Pieces drifting down behind the content. Hidden for reduced motion. */
+/** Pieces drifting down (or up, depending on their styles) behind the content. Hidden for reduced motion. */
 export function FallingLayer({ pieces, pieceClassName, placement }: FallingLayerProps) {
   return (
     <div className={layerClassName(placement, 'seasonal-fall')} aria-hidden="true">

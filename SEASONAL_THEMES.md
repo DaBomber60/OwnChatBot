@@ -16,7 +16,8 @@ Themes follow calendar dates rather than seasons, because seasons flip between h
   `.seasonal-corners` for decorations in its top corners, behind the content), `SeasonalBoxLayer` (inside the chat
   box on phones), `SeasonalHeroOrnament` (the home hero) and `SeasonalAvatarAccessory` (a random home page avatar),
   plus the backdrop behind the page.
-- **Reusable pieces**: `FallingLayer` (snow, confetti, leaves, ...) and `Fireworks` (bursts at configurable spots).
+- **Reusable pieces**: `FallingLayer` (snow, confetti, leaves, petals, and hearts that rise using the shared
+  `rise-up` animation) and `Fireworks` (bursts at configurable spots).
   Moving layers take a `placement` (`page`, `box` or `hero`) and share the `.seasonal-layer` rules, which hide them
   for reduced motion and move them into the chat box on phones.
 - **Root attribute**: while a theme is showing, `<html data-seasonal-theme="<id>">` is set, so CSS can restyle
@@ -65,14 +66,29 @@ Themes follow calendar dates rather than seasons, because seasons flip between h
 | Witch hat on a random home page avatar | Done |
 | Orange-and-black striped border on "Start a Chat" and an orange-and-black loading spinner | Done |
 
+## Easter (Good Friday to Easter Monday)
+
+Easter Sunday is worked out each year with the anonymous Gregorian "computus" (`easterSunday` in
+`lib/seasonalTheme.ts`), so the four days can fall anywhere from March 20 to April 26.
+
+| Idea | Status |
+| --- | --- |
+| Falling sakura petals (single petals, not whole blossoms) behind pages, and inside the chat box on phones | Done |
+| Pastel painted eggs nestled in Easter grass along the top edge of each page's main box | Done |
+| Bunny ears on a random home page avatar | Done |
+| Pastel-striped border on "Start a Chat" and a pastel loading spinner | Done |
+
+## Valentine's Day (February 7-14)
+
+| Idea | Status |
+| --- | --- |
+| Small hearts floating up (instead of falling) behind pages, and inside the chat box on phones | Done |
+| A garland of red and pink hearts strung along the top edge of each page's main box | Done |
+| A long-stemmed red rose lying along the bottom-right edge of the home hero | Done |
+| Cupid's arrow through a random home page avatar | Done |
+| Heart-patterned border on "Start a Chat" and a pink-and-white loading spinner | Done |
+
 ## Ideas for other themes
-
-### Valentine's Day (February 7-14)
-
-- Falling layer: small hearts floating up instead of falling.
-- Palette: pink and red accents.
-- Spinner: pink and white stripes.
-- Start a Chat: a heart-patterned border.
 
 ### Lunar New Year (about two weeks from the new year)
 
@@ -91,14 +107,5 @@ The date moves each year, so use a lookup table:
 - Palette: red and gold accents.
 - Spinner: red and gold.
 - Home extra: the year's zodiac animal.
-
-### Easter (Good Friday to Easter Monday)
-
-The date moves each year. Work it out with the "computus" (Western Easter) algorithm, or use a table: 2026
-April 5, 2027 March 28, 2028 April 16.
-
-- Falling layer: none, or a few petals.
-- Top edge: pastel eggs nestled along the edge.
-- Palette: pastels.
-- Spinner: pastel stripes.
-- Home extra: bunny ears in place of the Santa hat.
+- It can overlap Valentine's Day (February 7-14), as in 2027 and 2029. Decide which should win and order the
+  registry to match.
