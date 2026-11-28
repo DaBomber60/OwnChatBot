@@ -1,6 +1,5 @@
 import { useId, type CSSProperties } from 'react';
 import { CAP_HEIGHT, CAP_STRIP_WIDTH, round, seededRandom } from './drawing';
-import type { FireworkShow } from './Fireworks';
 
 // New Year: December 31 to January 7, with fireworks on January 1. Styles are in styles/seasonal-new-year.css.
 
@@ -42,23 +41,8 @@ export const CONFETTI = (() => {
 
 // --- New Year's Day fireworks ---
 
-/** Spread over the viewport behind the page (or the chat box on phones). */
-export const PAGE_FIREWORKS: readonly FireworkShow[] = [
-  { x: '14%', y: '22%', color: GOLD, period: 5.2, delay: 0, reach: 70, rise: 160, tilt: 4 },
-  { x: '80%', y: '15%', color: VIOLET, period: 6.1, delay: -2.1, reach: 80, rise: 180, tilt: -7 },
-  { x: '47%', y: '36%', color: PINK, period: 5.7, delay: -3.6, reach: 60, rise: 150, tilt: 9 },
-  { x: '90%', y: '50%', color: TEAL, period: 6.6, delay: -1.2, reach: 65, rise: 170, tilt: -3 },
-  { x: '26%', y: '60%', color: SILVER, period: 5.9, delay: -4.4, reach: 75, rise: 160, tilt: 6 },
-  { x: '64%', y: '72%', color: CHAMPAGNE, period: 6.3, delay: -5.2, reach: 55, rise: 140, tilt: -10 },
-];
-
-/** Around the edges of the home hero, clear of its title. */
-export const HERO_FIREWORKS: readonly FireworkShow[] = [
-  { x: '11%', y: '40%', color: GOLD, period: 4.6, delay: 0, reach: 46, rise: 90, tilt: 5 },
-  { x: '88%', y: '32%', color: VIOLET, period: 5.3, delay: -1.8, reach: 52, rise: 100, tilt: -6 },
-  { x: '24%', y: '74%', color: PINK, period: 5, delay: -3.1, reach: 40, rise: 80, tilt: 10 },
-  { x: '76%', y: '70%', color: TEAL, period: 5.8, delay: -4, reach: 44, rise: 90, tilt: -2 },
-];
+/** Each burst picks one of these at random. */
+export const NEW_YEAR_FIREWORK_COLORS = [GOLD, VIOLET, PINK, TEAL, SILVER, CHAMPAGNE, '#60a5fa', '#f472b6'];
 
 // --- Tinsel and streamers on the top edge of a box ---
 

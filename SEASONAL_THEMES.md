@@ -16,15 +16,17 @@ Themes follow calendar dates rather than seasons, because seasons flip between h
   `.seasonal-corners` for decorations in its top corners, behind the content), `SeasonalBoxLayer` (inside the chat
   box on phones), `SeasonalHeroOrnament` (the home hero) and `SeasonalAvatarAccessory` (a random home page avatar),
   plus the backdrop behind the page.
-- **Reusable pieces**: `FallingLayer` (snow, confetti, leaves, petals, and hearts that rise using the shared
-  `rise-up` animation) and `Fireworks` (bursts at configurable spots).
-  Moving layers take a `placement` (`page`, `box` or `hero`) and share the `.seasonal-layer` rules, which hide them
-  for reduced motion and move them into the chat box on phones.
+- **Reusable pieces**: `FallingLayer` (snow, confetti, leaves, petals, coins, and hearts that rise using the shared
+  `rise-up` animation) and `Fireworks` (bursts at shared spots; each launch picks a random colour from the theme's
+  `palette`). Moving layers take a `placement` (`page`, `box` or `hero`) and share the `.seasonal-layer` rules, which
+  hide them for reduced motion and move them into the chat box on phones.
 - **Root attribute**: while a theme is showing, `<html data-seasonal-theme="<id>">` is set, so CSS can restyle
   anything under `[data-seasonal-theme='<id>']`.
 - **Shared hooks every theme should style**:
   - `--spinner-fill`: the background painted through the `.loading-spinner` ring (any gradient works).
-  - `--seasonal-cta-border`: the thick border on the hero's "Start a Chat" button (`.seasonal-cta`).
+  - `--seasonal-cta-border`: the thick border on the hero's "Start a Chat" button (`.seasonal-cta`). For borders one
+    background can't draw (Valentine's hearts, Lunar New Year's gold corners), restyle
+    `[data-seasonal-theme='<id>'] .seasonal-cta` directly.
 - The date is re-read just after midnight, so an open tab switches themes on time.
 
 ## Christmas (December 1-30)
@@ -88,24 +90,21 @@ Easter Sunday is worked out each year with the anonymous Gregorian "computus" (`
 | Cupid's arrow through a random home page avatar | Done |
 | Heart-patterned border on "Start a Chat" and a pink-and-white loading spinner | Done |
 
-## Ideas for other themes
+## Lunar New Year (New Year's Eve to the Lantern Festival)
 
-### Lunar New Year (about two weeks from the new year)
+The date moves each year with the Chinese lunisolar calendar, so `LUNAR_NEW_YEAR_DAYS` in `lib/seasonalTheme.ts` is a
+lookup table (currently 2025-2060; extend it to keep the theme going). The theme runs from the day before Lunar New
+Year to the Lantern Festival 14 days after it, so 16 days, for example February 5-20 in 2027.
 
-The date moves each year, so use a lookup table:
+Where it overlaps Valentine's Day (February 7-14), Lunar New Year takes priority on every day except February 14,
+which always goes to Valentine's Day. In 2027 that means Lunar New Year from February 5-13 and 15-20, with
+Valentine's Day on the 14th.
 
-| Year | Date | Zodiac |
-| --- | --- | --- |
-| 2026 | February 17 | Horse |
-| 2027 | February 6 | Goat |
-| 2028 | January 26 | Monkey |
-| 2029 | February 13 | Rooster |
-| 2030 | February 3 | Dog |
-
-- Top edge: red lanterns hanging from the main boxes.
-- Fireworks: reuse `Fireworks` in red and gold.
-- Palette: red and gold accents.
-- Spinner: red and gold.
-- Home extra: the year's zodiac animal.
-- It can overlap Valentine's Day (February 7-14), as in 2027 and 2029. Decide which should win and order the
-  registry to match.
+| Idea | Status |
+| --- | --- |
+| Glowing red lanterns swaying from a gold cord along the top edge of each page's main box | Done |
+| Gold coins and twinkling sparkles falling behind pages, and inside the chat box on phones | Done |
+| Red-and-gold fireworks on New Year's Eve, New Year's Day and the Lantern Festival, in the home hero and behind other pages | Done |
+| A red envelope tucked behind a random home page avatar | Done |
+| Red border fading to gold at the corners on "Start a Chat", and a red-and-gold loading spinner | Done |
+| The year's zodiac animal on the home hero | Left out |

@@ -1,0 +1,157 @@
+/* ==========================================================================
+   Seasonal theme: Lunar New Year (components/seasonal/LunarNewYear.tsx)
+   New Year's Eve to the Lantern Festival (lib/seasonalTheme.ts has the dates).
+   ========================================================================== */
+
+[data-seasonal-theme='lunar-new-year'] {
+  --spinner-fill: repeating-conic-gradient(#dc2626 0 30deg, #fbbf24 0 60deg);
+  --spinner-thickness: 3px;
+}
+
+/* A red border that warms to gold towards each corner */
+[data-seasonal-theme='lunar-new-year'] .seasonal-cta {
+  --corner-glow: #fbbf24 25%, rgb(251 191 36 / 0);
+  background:
+    linear-gradient(var(--seasonal-cta-fill), var(--seasonal-cta-fill)) padding-box,
+    radial-gradient(circle 26px at left top, var(--corner-glow)) border-box,
+    radial-gradient(circle 26px at right top, var(--corner-glow)) border-box,
+    radial-gradient(circle 26px at left bottom, var(--corner-glow)) border-box,
+    radial-gradient(circle 26px at right bottom, var(--corner-glow)) border-box,
+    #dc2626 border-box;
+}
+
+/* --- Red lanterns on the top edge of a box --- */
+.lanterns {
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.5));
+}
+
+.lantern-cord,
+.lantern-string {
+  fill: none;
+  stroke: #d97706;
+  stroke-width: 1;
+}
+
+.lantern-ribs {
+  fill: none;
+  stroke: rgba(127, 29, 29, 0.55);
+  stroke-width: 0.6;
+}
+
+.lantern-tassel {
+  fill: none;
+  stroke: #dc2626;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+.lantern-swing {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: lantern-swing 3.2s ease-in-out infinite alternate;
+}
+
+.lanterns > g:nth-of-type(3n + 1) .lantern-swing {
+  animation-duration: 2.7s;
+  animation-delay: -1.2s;
+}
+
+.lanterns > g:nth-of-type(3n + 2) .lantern-swing {
+  animation-duration: 3.7s;
+  animation-delay: -0.5s;
+}
+
+@keyframes lantern-swing {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(5deg); }
+}
+
+.lantern-halo {
+  animation: lantern-glow 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes lantern-glow {
+  from { opacity: 0.6; }
+  to { opacity: 1; }
+}
+
+/* --- Falling gold coins and sparkles --- */
+.lucky-coin {
+  position: absolute;
+  top: -16px;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  opacity: var(--opacity);
+  animation:
+    fall-down var(--fall) linear var(--delay) infinite,
+    fall-sway var(--sway) ease-in-out var(--delay) infinite alternate;
+  will-change: transform;
+}
+
+/* A gold coin with a square hole, flipping over as it falls */
+.lucky-coin::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    linear-gradient(#78350f, #78350f) center / 30% 30% no-repeat,
+    radial-gradient(circle at 35% 35%, #fef3c7, #fbbf24 45%, #b45309);
+  box-shadow: inset 0 0 0 1px rgba(146, 64, 14, 0.8);
+  animation: coin-flip var(--spin) linear var(--delay) infinite;
+}
+
+/* Every third piece is a four-pointed sparkle that twinkles instead */
+.lucky-coin:nth-child(3n)::before {
+  border-radius: 0;
+  background: #fde68a;
+  box-shadow: none;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: glint-twinkle var(--spin) ease-in-out var(--delay) infinite;
+}
+
+@keyframes coin-flip {
+  from { transform: rotate3d(var(--axis-x), var(--axis-y), 0.3, 0deg); }
+  to { transform: rotate3d(var(--axis-x), var(--axis-y), 0.3, 360deg); }
+}
+
+@keyframes glint-twinkle {
+  0%, 100% { transform: scale(0.4) rotate(0deg); opacity: 0.4; }
+  50% { transform: scale(1) rotate(45deg); opacity: 1; }
+}
+
+/* --- Home page --- */
+
+/* Behind the avatar, but still above the card */
+.seasonal-accessory-host:has(> .red-envelope) {
+  isolation: isolate;
+}
+
+.red-envelope {
+  position: absolute;
+  top: -34%;
+  left: 46%;
+  z-index: -1;
+  width: 56%;
+  transform: rotate(20deg);
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.5));
+  pointer-events: none;
+}
+
+.red-envelope-flap {
+  fill: #b91c1c;
+}
+
+.red-envelope-trim {
+  fill: none;
+  stroke: #fbbf24;
+  stroke-width: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lantern-swing,
+  .lantern-halo {
+    animation: none;
+  }
+}

@@ -5,6 +5,7 @@ import { fetcher } from '../lib/fetcher';
 import {
   SEASONAL_THEME_SETTING,
   activeSeasonalTheme,
+  isLunarFireworksDay,
   isNewYearsDay,
   parseSeasonalThemeMode,
   welcomedYear,
@@ -14,10 +15,11 @@ import {
 import { FallingLayer } from './seasonal/FallingLayer';
 import { Fireworks } from './seasonal/Fireworks';
 import { Holly, SantaHat, SNOWFLAKES, SnowDrift } from './seasonal/Christmas';
-import { CONFETTI, HERO_FIREWORKS, HeroYear, PAGE_FIREWORKS, PartyHat, Tinsel } from './seasonal/NewYear';
+import { CONFETTI, HeroYear, NEW_YEAR_FIREWORK_COLORS, PartyHat, Tinsel } from './seasonal/NewYear';
 import { Bats, Bunting, Candles, Cobwebs, JackOLantern, LEAVES, WitchHat } from './seasonal/Halloween';
 import { BunnyEars, EasterGrass, PETALS } from './seasonal/Easter';
 import { CupidArrow, FLOATING_HEARTS, HeartGarland, Rose } from './seasonal/Valentines';
+import { LUCKY_COINS, LUNAR_FIREWORK_COLORS, Lanterns, RedEnvelope } from './seasonal/LunarNewYear';
 
 // Each theme draws its own pieces (components/seasonal/<Theme>.tsx); the components below place them on the page.
 
@@ -126,7 +128,7 @@ function MovingLayers({ theme, placement, onHome }: MovingLayersProps) {
       return (
         <>
           {/* The home page has its fireworks in the hero instead. */}
-          {isNewYearsDay(theme.today) && !onHome && <Fireworks shows={PAGE_FIREWORKS} placement={placement} />}
+          {isNewYearsDay(theme.today) && !onHome && <Fireworks palette={NEW_YEAR_FIREWORK_COLORS} placement={placement} />}
           <FallingLayer pieces={CONFETTI} pieceClassName="confetti" placement={placement} />
         </>
       );
@@ -141,14 +143,23 @@ function MovingLayers({ theme, placement, onHome }: MovingLayersProps) {
       return <FallingLayer pieces={PETALS} pieceClassName="petal" placement={placement} />;
     case 'valentines':
       return <FallingLayer pieces={FLOATING_HEARTS} pieceClassName="floating-heart" placement={placement} />;
+    case 'lunar-new-year':
+      return (
+        <>
+          {isLunarFireworksDay(theme.today) && !onHome && (
+            <Fireworks palette={LUNAR_FIREWORK_COLORS} placement={placement} />
+          )}
+          <FallingLayer pieces={LUCKY_COINS} pieceClassName="lucky-coin" placement={placement} />
+        </>
+      );
   }
 }
 
 /**
  * Decorates the top edge of its parent: snow and fairy lights at Christmas, tinsel at New Year, bunting at
- * Halloween (plus cobwebs in the top corners, behind the content), eggs in Easter grass at Easter, and a garland of
- * hearts for Valentine's Day. Renders nothing outside a theme. Place it as the first child of a box with rounded
- * corners (the parent must be positioned, or a `.card`).
+ * Halloween (plus cobwebs in the top corners, behind the content), eggs in Easter grass at Easter, a garland of
+ * hearts for Valentine's Day and red lanterns at Lunar New Year. Renders nothing outside a theme. Place it as the
+ * first child of a box with rounded corners (the parent must be positioned, or a `.card`).
  */
 export function SeasonalCap() {
   const theme = useSeasonalTheme();
@@ -161,6 +172,7 @@ export function SeasonalCap() {
         {theme === 'halloween' && <Bunting />}
         {theme === 'easter' && <EasterGrass />}
         {theme === 'valentines' && <HeartGarland />}
+        {theme === 'lunar-new-year' && <Lanterns />}
       </div>
       {theme === 'halloween' && (
         <div className="seasonal-corners" aria-hidden="true">
@@ -173,8 +185,8 @@ export function SeasonalCap() {
 
 /**
  * Extras for the home page's hero: holly at Christmas; at New Year, the year in gold (in the flow, above the
- * title) and fireworks on New Year's Day; candles and a jack-o'-lantern at Halloween; a rose at Valentine's Day.
- * Place it right after the hero's SeasonalCap.
+ * title) and fireworks on New Year's Day; candles and a jack-o'-lantern at Halloween; a rose at Valentine's Day;
+ * and fireworks on Lunar New Year's key days. Place it right after the hero's SeasonalCap.
  */
 export function SeasonalHeroOrnament() {
   const theme = useContext(SeasonalThemeContext);
@@ -184,7 +196,7 @@ export function SeasonalHeroOrnament() {
     case 'new-year':
       return (
         <>
-          {isNewYearsDay(theme.today) && <Fireworks shows={HERO_FIREWORKS} placement="hero" />}
+          {isNewYearsDay(theme.today) && <Fireworks palette={NEW_YEAR_FIREWORK_COLORS} placement="hero" />}
           <HeroYear year={welcomedYear(theme.today)} />
         </>
       );
@@ -197,14 +209,16 @@ export function SeasonalHeroOrnament() {
       );
     case 'valentines':
       return <Rose />;
+    case 'lunar-new-year':
+      return isLunarFireworksDay(theme.today) ? <Fireworks palette={LUNAR_FIREWORK_COLORS} placement="hero" /> : null;
     default:
       return null;
   }
 }
 
 /**
- * Dresses an avatar for the season (a Santa hat, party hat, witch hat, bunny ears or Cupid's arrow); renders the
- * avatar unchanged otherwise.
+ * Dresses an avatar for the season (a Santa hat, party hat, witch hat, bunny ears, Cupid's arrow or a red envelope);
+ * renders the avatar unchanged otherwise.
  */
 export function SeasonalAvatarAccessory({ children }: { children: ReactNode }) {
   const theme = useSeasonalTheme();
@@ -217,6 +231,7 @@ export function SeasonalAvatarAccessory({ children }: { children: ReactNode }) {
       {theme === 'halloween' && <WitchHat />}
       {theme === 'easter' && <BunnyEars />}
       {theme === 'valentines' && <CupidArrow />}
+      {theme === 'lunar-new-year' && <RedEnvelope />}
     </span>
   );
 }

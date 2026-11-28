@@ -10,7 +10,7 @@ export const SEASONAL_THEME_OPTIONS: ReadonlyArray<{ value: SeasonalThemeMode; l
   { value: 'off', label: 'Off' },
 ];
 
-export type SeasonalThemeId = 'valentines' | 'easter' | 'halloween' | 'new-year' | 'christmas';
+export type SeasonalThemeId = 'lunar-new-year' | 'valentines' | 'easter' | 'halloween' | 'new-year' | 'christmas';
 
 /** A date on the device's local calendar. `month` is a JavaScript month index (0 = January). */
 export interface CalendarDate {
@@ -37,6 +37,14 @@ export const SEASONAL_THEME_PAGES: ReadonlySet<string> = new Set([
 
 /** Checked in order; the first theme in season wins. */
 export const SEASONAL_THEMES: ReadonlyArray<SeasonalThemeDefinition> = [
+  // New Year's Eve to the Lantern Festival. Ahead of Valentine's Day where they overlap, except on February 14.
+  {
+    id: 'lunar-new-year',
+    inSeason: today => {
+      const offset = daysFromLunarNewYear(today);
+      return offset !== null && offset >= -1 && offset <= 14 && !(today.month === 1 && today.day === 14);
+    },
+  },
   { id: 'valentines', inSeason: ({ month, day }) => month === 1 && day >= 7 && day <= 14 },
   // Good Friday to Easter Monday
   { id: 'easter', inSeason: today => { const offset = daysFromEaster(today); return offset >= -2 && offset <= 1; } },
@@ -67,11 +75,48 @@ export function easterSunday(year: number): { month: number; day: number } {
   return { month: Math.floor(n / 31) - 1, day: (n % 31) + 1 };
 }
 
-/** Whole days from that year's Easter Sunday: negative before it, 0 on the day. */
-function daysFromEaster({ year, month, day }: CalendarDate): number {
-  const easter = easterSunday(year);
+/** Whole days from a date to another day of its year (`month` is a JavaScript month index): negative before it. */
+function daysBetween({ year, month, day }: CalendarDate, to: { month: number; day: number }): number {
   // UTC, so daylight saving changes don't skew the count.
-  return (Date.UTC(year, month, day) - Date.UTC(year, easter.month, easter.day)) / 86_400_000;
+  return (Date.UTC(year, month, day) - Date.UTC(year, to.month, to.day)) / 86_400_000;
+}
+
+/** Whole days from that year's Easter Sunday: negative before it, 0 on the day. */
+function daysFromEaster(today: CalendarDate): number {
+  return daysBetween(today, easterSunday(today.year));
+}
+
+/**
+ * Lunar New Year's Day (the first day of the Chinese lunisolar year) by Gregorian year, as "MM-DD". The lunisolar
+ * calendar follows astronomical new moons, so these come from published tables rather than a formula. Extend the
+ * table to keep the theme going after the last year listed.
+ */
+export const LUNAR_NEW_YEAR_DAYS: Readonly<Record<number, string>> = {
+  2025: '01-29', 2026: '02-17', 2027: '02-06', 2028: '01-26', 2029: '02-13',
+  2030: '02-03', 2031: '01-23', 2032: '02-11', 2033: '01-31', 2034: '02-19',
+  2035: '02-08', 2036: '01-28', 2037: '02-15', 2038: '02-04', 2039: '01-24',
+  2040: '02-12', 2041: '02-01', 2042: '01-22', 2043: '02-10', 2044: '01-30',
+  2045: '02-17', 2046: '02-06', 2047: '01-26', 2048: '02-14', 2049: '02-02',
+  2050: '01-23', 2051: '02-11', 2052: '02-01', 2053: '02-19', 2054: '02-08',
+  2055: '01-28', 2056: '02-15', 2057: '02-04', 2058: '01-24', 2059: '02-12',
+  2060: '02-02',
+};
+
+/**
+ * Whole days from that year's Lunar New Year's Day (negative before it), or null for years missing from the table.
+ * It always falls between January 21 and February 20, so the whole festival is in the same Gregorian year.
+ */
+function daysFromLunarNewYear(today: CalendarDate): number | null {
+  const date = LUNAR_NEW_YEAR_DAYS[today.year];
+  if (!date) return null;
+  const [month, day] = date.split('-').map(Number) as [number, number];
+  return daysBetween(today, { month: month - 1, day });
+}
+
+/** Fireworks join the Lunar New Year theme on New Year's Eve, New Year's Day and the Lantern Festival. */
+export function isLunarFireworksDay(today: CalendarDate): boolean {
+  const offset = daysFromLunarNewYear(today);
+  return offset === -1 || offset === 0 || offset === 14;
 }
 
 /** Fireworks join the New Year theme on New Year's Day. */

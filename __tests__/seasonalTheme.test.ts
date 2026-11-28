@@ -1,6 +1,8 @@
 import {
+  LUNAR_NEW_YEAR_DAYS,
   activeSeasonalTheme,
   easterSunday,
+  isLunarFireworksDay,
   isNewYearsDay,
   parseSeasonalThemeMode,
   welcomedYear,
@@ -35,6 +37,33 @@ describe('activeSeasonalTheme', () => {
     expect(activeSeasonalTheme('on', '/', date(1, 15))).toBeNull();
   });
 
+  it('shows Lunar New Year from New Year\'s Eve to the Lantern Festival, except on Valentine\'s Day', () => {
+    // Lunar New Year 2027 is February 6; the Lantern Festival is February 20.
+    expect(activeSeasonalTheme('on', '/', date(1, 4, 2027))).toBeNull();
+    expect(activeSeasonalTheme('on', '/', date(1, 5, 2027))).toBe('lunar-new-year');
+    expect(activeSeasonalTheme('on', '/', date(1, 13, 2027))).toBe('lunar-new-year');
+    expect(activeSeasonalTheme('on', '/', date(1, 14, 2027))).toBe('valentines');
+    expect(activeSeasonalTheme('on', '/', date(1, 15, 2027))).toBe('lunar-new-year');
+    expect(activeSeasonalTheme('on', '/', date(1, 20, 2027))).toBe('lunar-new-year');
+    expect(activeSeasonalTheme('on', '/', date(1, 21, 2027))).toBeNull();
+  });
+
+  it('hands the rest of Valentine\'s week back once the Lantern Festival is over, and runs into March', () => {
+    // 2028: Lunar New Year is January 26, so the festival ends February 9.
+    expect(activeSeasonalTheme('on', '/', date(0, 25, 2028))).toBe('lunar-new-year');
+    expect(activeSeasonalTheme('on', '/', date(1, 9, 2028))).toBe('lunar-new-year');
+    expect(activeSeasonalTheme('on', '/', date(1, 10, 2028))).toBe('valentines');
+    // 2026: Lunar New Year is February 17, so the festival runs to March 3.
+    expect(activeSeasonalTheme('on', '/', date(1, 16, 2026))).toBe('lunar-new-year');
+    expect(activeSeasonalTheme('on', '/', date(2, 3, 2026))).toBe('lunar-new-year');
+    expect(activeSeasonalTheme('on', '/', date(2, 4, 2026))).toBeNull();
+  });
+
+  it('skips Lunar New Year in years missing from its table', () => {
+    expect(activeSeasonalTheme('on', '/', date(1, 1, 2099))).toBeNull();
+    expect(activeSeasonalTheme('on', '/', date(1, 10, 2099))).toBe('valentines');
+  });
+
   it('shows Easter from Good Friday to Easter Monday', () => {
     // Easter Sunday 2026 is April 5.
     expect(activeSeasonalTheme('on', '/', date(3, 2))).toBeNull();
@@ -61,6 +90,21 @@ describe('activeSeasonalTheme', () => {
   it('stays off all year when seasonal themes are off', () => {
     expect(activeSeasonalTheme('off', '/characters', DECEMBER_1)).toBeNull();
     expect(activeSeasonalTheme('off', '/characters', date(0, 1))).toBeNull();
+  });
+});
+
+describe('Lunar New Year helpers', () => {
+  it('lists every Lunar New Year\'s Day between January 21 and February 20', () => {
+    for (const [year, monthDay] of Object.entries(LUNAR_NEW_YEAR_DAYS)) {
+      expect(`${year}-${monthDay}` >= `${year}-01-21` && `${year}-${monthDay}` <= `${year}-02-20`).toBe(true);
+    }
+  });
+
+  it('saves the fireworks for New Year\'s Eve, New Year\'s Day and the Lantern Festival', () => {
+    expect(isLunarFireworksDay(date(1, 5, 2027))).toBe(true);
+    expect(isLunarFireworksDay(date(1, 6, 2027))).toBe(true);
+    expect(isLunarFireworksDay(date(1, 7, 2027))).toBe(false);
+    expect(isLunarFireworksDay(date(1, 20, 2027))).toBe(true);
   });
 });
 
