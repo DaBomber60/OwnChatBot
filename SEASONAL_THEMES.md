@@ -16,10 +16,11 @@ Themes follow calendar dates rather than seasons, because seasons flip between h
   `.seasonal-corners` for decorations in its top corners, behind the content), `SeasonalBoxLayer` (inside the chat
   box on phones), `SeasonalHeroOrnament` (the home hero) and `SeasonalAvatarAccessory` (a random home page avatar),
   plus the backdrop behind the page.
-- **Reusable pieces**: `FallingLayer` (snow, confetti, leaves, petals, coins, and hearts that rise using the shared
-  `rise-up` animation) and `Fireworks` (bursts at shared spots; each launch picks a random colour from the theme's
-  `palette`). Moving layers take a `placement` (`page`, `box` or `hero`) and share the `.seasonal-layer` rules, which
-  hide them for reduced motion and move them into the chat box on phones.
+- **Reusable pieces**: `FallingLayer` (snow, confetti, leaves, petals, coins, hearts that rise using the shared
+  `rise-up` animation, and presents drawn by an SVG passed as its children) and `Fireworks` (bursts at shared
+  spots; each launch picks a random colour from the theme's `palette`). Moving layers take a `placement` (`page`,
+  `box` or `hero`) and share the `.seasonal-layer` rules, which hide them for reduced motion and move them into the
+  chat box on phones.
 - **Root attribute**: while a theme is showing, `<html data-seasonal-theme="<id>">` is set, so CSS can restyle
   anything under `[data-seasonal-theme='<id>']`.
 - **Shared hooks every theme should style**:
@@ -40,6 +41,8 @@ Themes follow calendar dates rather than seasons, because seasons flip between h
 | Santa hat on one of the home page's recent-chat avatars, picked at random on each visit | Done |
 | Candy-cane border on "Start a Chat" | Done |
 | Candy-cane loading spinner | Done |
+| Christmas Eve: Santa's sleigh, pulled by a galloping reindeer and trailing sparkles, now and then flying across the background (like the Halloween bats) | Done |
+| Christmas Day: wrapped presents gently floating down and turning, among the snow | Done |
 | Baubles hanging from the snow | Maybe later |
 | Mistletoe | Left out for now |
 | "Sleeps until Christmas" countdown | Left out |

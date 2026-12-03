@@ -2,6 +2,8 @@ import {
   LUNAR_NEW_YEAR_DAYS,
   activeSeasonalTheme,
   easterSunday,
+  isChristmasDay,
+  isChristmasEve,
   isLunarFireworksDay,
   isNewYearsDay,
   parseSeasonalThemeMode,
@@ -119,6 +121,16 @@ describe('easterSunday', () => {
     expect(easterSunday(2028)).toEqual({ month: APRIL, day: 16 });
     expect(easterSunday(2038)).toEqual({ month: APRIL, day: 25 });
     expect(easterSunday(2285)).toEqual({ month: MARCH, day: 22 });
+  });
+});
+
+describe('Christmas helpers', () => {
+  it('saves the sleigh for Christmas Eve and the presents for Christmas Day', () => {
+    expect(isChristmasEve(date(11, 24))).toBe(true);
+    expect(isChristmasEve(date(11, 25))).toBe(false);
+    expect(isChristmasDay(date(11, 25))).toBe(true);
+    expect(isChristmasDay(date(11, 24))).toBe(false);
+    expect(isChristmasDay(date(0, 25))).toBe(false);
   });
 });
 

@@ -118,10 +118,11 @@ body.has-seasonal-backdrop {
   isolation: isolate;
 }
 
-/* Falling pieces use these for their motion and set their own look. */
+/* Falling pieces use these for their motion and set their own look. Big pieces raise --fall-past so they leave the
+   bottom of the layer completely before starting again. */
 @keyframes fall-down {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(var(--drift), calc(100vh + 20px), 0); }
+  to { transform: translate3d(var(--drift), calc(100vh + var(--fall-past, 20px)), 0); }
 }
 
 /* For pieces that float up instead: start them just below the layer (top: 100%). */

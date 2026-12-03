@@ -119,6 +119,16 @@ export function isLunarFireworksDay(today: CalendarDate): boolean {
   return offset === -1 || offset === 0 || offset === 14;
 }
 
+/** Santa's sleigh joins the Christmas theme on Christmas Eve. */
+export function isChristmasEve({ month, day }: CalendarDate): boolean {
+  return month === 11 && day === 24;
+}
+
+/** Floating presents join the Christmas theme on Christmas Day. */
+export function isChristmasDay({ month, day }: CalendarDate): boolean {
+  return month === 11 && day === 25;
+}
+
 /** Fireworks join the New Year theme on New Year's Day. */
 export function isNewYearsDay({ month, day }: CalendarDate): boolean {
   return month === 0 && day === 1;

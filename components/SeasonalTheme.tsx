@@ -5,6 +5,8 @@ import { fetcher } from '../lib/fetcher';
 import {
   SEASONAL_THEME_SETTING,
   activeSeasonalTheme,
+  isChristmasDay,
+  isChristmasEve,
   isLunarFireworksDay,
   isNewYearsDay,
   parseSeasonalThemeMode,
@@ -14,7 +16,7 @@ import {
 } from '../lib/seasonalTheme';
 import { FallingLayer } from './seasonal/FallingLayer';
 import { Fireworks } from './seasonal/Fireworks';
-import { Holly, SantaHat, SNOWFLAKES, SnowDrift } from './seasonal/Christmas';
+import { Holly, Present, PRESENTS, SantaHat, SantaSleigh, SNOWFLAKES, SnowDrift } from './seasonal/Christmas';
 import { CONFETTI, HeroYear, NEW_YEAR_FIREWORK_COLORS, PartyHat, Tinsel } from './seasonal/NewYear';
 import { Bats, Bunting, Candles, Cobwebs, JackOLantern, LEAVES, WitchHat } from './seasonal/Halloween';
 import { BunnyEars, EasterGrass, PETALS } from './seasonal/Easter';
@@ -123,7 +125,17 @@ interface MovingLayersProps {
 function MovingLayers({ theme, placement, onHome }: MovingLayersProps) {
   switch (theme.id) {
     case 'christmas':
-      return <FallingLayer pieces={SNOWFLAKES} pieceClassName="snowflake" placement={placement} />;
+      return (
+        <>
+          {isChristmasEve(theme.today) && <SantaSleigh placement={placement} />}
+          {isChristmasDay(theme.today) && (
+            <FallingLayer pieces={PRESENTS} pieceClassName="present" placement={placement}>
+              <Present />
+            </FallingLayer>
+          )}
+          <FallingLayer pieces={SNOWFLAKES} pieceClassName="snowflake" placement={placement} />
+        </>
+      );
     case 'new-year':
       return (
         <>

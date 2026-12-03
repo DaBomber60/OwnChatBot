@@ -1,7 +1,8 @@
 import { useId, type CSSProperties } from 'react';
-import { CAP_HEIGHT, CAP_STRIP_WIDTH, round as n, seededRandom } from './drawing';
+import { CAP_HEIGHT, CAP_STRIP_WIDTH, layerClassName, round as n, seededRandom, type LayerPlacement } from './drawing';
 
-// Christmas: all of December up to New Year's Eve. Styles are in styles/seasonal-christmas.css.
+// Christmas: all of December up to New Year's Eve, with Santa's sleigh on Christmas Eve and floating presents on
+// Christmas Day. Styles are in styles/seasonal-christmas.css.
 
 // --- Falling snow ---
 
@@ -18,6 +19,191 @@ export const SNOWFLAKES = (() => {
     '--opacity': (0.35 + random() * 0.5).toFixed(2),
   }) as CSSProperties);
 })();
+
+// --- Christmas Eve: Santa's sleigh ---
+
+/** Seconds the sleigh takes to fly across the screen. */
+const SLEIGH_CROSSING_SECONDS = 14;
+
+/**
+ * Seconds from the start of one pass to the start of the next, taking turns between the lanes below. Raise it to make
+ * Santa rarer; keep it at least SLEIGH_CROSSING_SECONDS, or two sleighs can be in the sky at once.
+ */
+const SECONDS_BETWEEN_SLEIGH_PASSES = 300;
+
+/** Seconds after the page loads before Santa's first pass; until then the sky is empty. */
+const SECONDS_BEFORE_FIRST_SLEIGH = 15;
+
+interface SleighLane {
+  /** Height of the flight path, as a percentage of the layer. */
+  y: string;
+  /** Flies right to left. */
+  reverse?: boolean;
+}
+
+/**
+ * Out one way, then back the other lower down. The heights line up with the gaps between the home page's sections,
+ * like the bats' at Halloween.
+ */
+const SLEIGH_LANES: readonly SleighLane[] = [
+  { y: '37%' },
+  { y: '67%', reverse: true },
+];
+
+/** Each lane flies once per round of passes. */
+const SLEIGH_LANE_PERIOD = SLEIGH_LANES.length * SECONDS_BETWEEN_SLEIGH_PASSES;
+
+/** A four-pointed twinkle. */
+function sparklePath(cx: number, cy: number, r: number): string {
+  const c = `${cx} ${cy}`;
+  return `M${cx} ${cy - r}Q${c} ${cx + r} ${cy}Q${c} ${cx} ${cy + r}Q${c} ${cx - r} ${cy}Q${c} ${cx} ${cy - r}Z`;
+}
+
+/** Fading out behind the runners. */
+const SLEIGH_TRAIL = [
+  sparklePath(25, 45, 2.8),
+  sparklePath(17, 40, 2.2),
+  sparklePath(10, 46, 1.8),
+  sparklePath(3.5, 41, 1.4),
+];
+
+/** The sleigh's side: a tall back, a low seat and a front that curls up. */
+const SLEIGH_SIDE = 'M36 18Q33 18 33 22L34 34Q35 42 44 42H80Q90 42 91 32V28Q91 25 88.5 25Q86 25 86 28V31Q85.5 34 81 34H48Q44 34 44 30V22Q44 18 40 18Z';
+const SLEIGH_RIM = 'M33.2 22Q33 18 36 18H40Q44 18 44 22V30Q44 34 48 34H81Q85.5 34 86 31V28Q86 25 88.5 25Q91 25 91 28';
+
+/** Santa in his sleigh, facing right behind one galloping reindeer, with a trail of sparkles. */
+function Sleigh() {
+  const id = useId();
+  return (
+    <svg className="santa-sleigh" viewBox="0 0 160 56" focusable="false">
+      <defs>
+        <linearGradient id={`${id}-paint`} x1="0" y1="18" x2="0" y2="42" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#ef4444" />
+          <stop offset="1" stopColor="#991b1b" />
+        </linearGradient>
+      </defs>
+      {SLEIGH_TRAIL.map((d, i) => <path key={i} className={`sleigh-sparkle sleigh-sparkle--${i + 1}`} d={d} />)}
+      <path className="sleigh-harness" d="M91 33Q114 41 136 34M75.5 26.6Q107 33 139 26" />
+
+      {/* Presents and Santa sit inside the sleigh, so its side hides their lower halves. */}
+      <rect className="sleigh-present sleigh-present--green" x="34.5" y="8.5" width="8" height="10" />
+      <rect className="sleigh-present-ribbon sleigh-present-ribbon--gold" x="37.7" y="8.5" width="1.6" height="10" />
+      <rect className="sleigh-present sleigh-present--blue" x="44.4" y="27.5" width="6" height="6.5" />
+      <rect className="sleigh-present-ribbon sleigh-present-ribbon--white" x="46.7" y="27.5" width="1.4" height="6.5" />
+      <path className="santa-coat" d="M49.5 34Q49 22 56.5 20Q65 19.5 66 34Z" />
+      <path className="santa-arm" d="M61.5 24Q68 22.6 73.2 25.6" />
+      <circle className="santa-fur" cx="73.4" cy="25.8" r="2.3" />
+      <circle className="santa-glove" cx="75.6" cy="26.6" r="1.9" />
+      <circle className="santa-face" cx="58" cy="15" r="4.6" />
+      <path className="santa-fur" d="M53.4 14.6Q53.4 23.6 58.4 23.8Q63.4 23.6 63 14.8Q61.4 18 58.2 18Q55.2 18 53.4 14.6Z" />
+      <circle className="santa-eye" cx="60.6" cy="14" r="0.65" />
+      <circle className="santa-nose" cx="62.6" cy="15.6" r="1" />
+      <path className="santa-hat-tail" d="M55.4 7.4Q50.6 7.6 49.2 12.6" />
+      <path className="santa-coat" d="M53 12.6C53.8 6.2 60.4 5.4 63 12.6Z" />
+      <circle className="santa-fur" cx="49" cy="13.4" r="1.9" />
+      <rect className="santa-fur" x="52.4" y="11.4" width="11.2" height="2.8" rx="1.4" />
+
+      <path d={SLEIGH_SIDE} fill={`url(#${id}-paint)`} />
+      <path className="sleigh-trim" d={`${SLEIGH_RIM}M52 39Q58 36 64 39T76 39`} />
+      <path className="sleigh-runner" d="M31 49H84Q95 49 95.5 41.5Q95.6 37.2 92 38.4M42 41.5V49M79 42V49" />
+
+      <g className="reindeer-legs reindeer-legs--back">
+        <path d="M119 31L111 36L105.5 35M122 32L115 38.5L109.5 39" />
+        <circle cx="105.5" cy="35" r="1.2" />
+        <circle cx="109.5" cy="39" r="1.2" />
+      </g>
+      <g className="reindeer-legs reindeer-legs--front">
+        <path d="M135 31L142 36.5L147 35M133 32L138.5 38.5L143.5 39.5" />
+        <circle cx="147" cy="35" r="1.2" />
+        <circle cx="143.5" cy="39.5" r="1.2" />
+      </g>
+      <ellipse className="reindeer-tail" cx="113.5" cy="26.5" rx="2.4" ry="1.5" transform="rotate(-25 113.5 26.5)" />
+      <path className="reindeer-antlers" d="M147.4 10.6Q146 5 141.6 1.6M146.3 6.4Q143.6 5.8 141.4 7.2M144.6 3.8Q144.4 1.6 146 0.6M149.2 10.8Q150.6 5.4 154.8 3M150.4 6.6Q153.2 6.6 155.4 8.4" />
+      <ellipse className="reindeer-coat" cx="127" cy="29.5" rx="14.5" ry="6.8" transform="rotate(-5 127 29.5)" />
+      <path className="reindeer-belly" d="M116 32Q127 38 138 32Q127 35 116 32Z" />
+      <path className="reindeer-coat" d="M135 26.5Q140 19 145 13.5L150 16.5Q145 23 141 31.5Z" />
+      <path className="reindeer-coat" d="M144.5 13Q148.5 9.6 153.5 12.4L157.4 15.4Q157.6 18.4 154.4 18.2L148.4 17.8Q144.2 17 144.5 13Z" />
+      <ellipse className="reindeer-ear" cx="145.6" cy="11.2" rx="2.6" ry="1.1" transform="rotate(-35 145.6 11.2)" />
+      <circle className="reindeer-eye" cx="151" cy="13.8" r="0.75" />
+      <circle className="reindeer-nose" cx="157" cy="16.3" r="1.2" />
+      <path className="reindeer-collar" d="M137.6 24.8Q140.4 28.8 141.6 31.6" />
+      <circle className="reindeer-bell" cx="140" cy="29.6" r="1.4" />
+    </svg>
+  );
+}
+
+/** Santa's sleigh now and then flying across behind the content, on Christmas Eve. Hidden for reduced motion. */
+export function SantaSleigh({ placement }: { placement: LayerPlacement }) {
+  return (
+    <div className={layerClassName(placement, 'santa-sleighs')} aria-hidden="true">
+      {SLEIGH_LANES.map((lane, i) => (
+        <div
+          key={i}
+          className="sleigh-flight"
+          style={{
+            '--y': lane.y,
+            '--period': `${SLEIGH_LANE_PERIOD}s`,
+            // Each lane's passes start one interval after the previous lane's. While a lane waits for its first
+            // pass, its sleigh sits just offscreen.
+            '--delay': `${SECONDS_BEFORE_FIRST_SLEIGH + i * SECONDS_BETWEEN_SLEIGH_PASSES}s`,
+            '--stretch': SLEIGH_LANE_PERIOD / SLEIGH_CROSSING_SECONDS,
+            '--direction': lane.reverse ? -1 : 1,
+          } as CSSProperties}
+        >
+          <Sleigh />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// --- Christmas Day: floating presents ---
+
+const PRESENT_WRAPS = [
+  { box: '#dc2626', ribbon: '#facc15' },
+  { box: '#15803d', ribbon: '#f87171' },
+  { box: '#2563eb', ribbon: '#f8fafc' },
+  { box: '#f8fafc', ribbon: '#dc2626' },
+  { box: '#7c3aed', ribbon: '#fde047' },
+  { box: '#eab308', ribbon: '#b91c1c' },
+];
+
+/** Fewer, bigger and slower than the snowflakes, each turning slowly one way or the other as it drifts down. */
+export const PRESENTS = (() => {
+  const random = seededRandom(2512);
+  return Array.from({ length: 14 }, (_, i) => {
+    const wrap = PRESENT_WRAPS[i % PRESENT_WRAPS.length]!;
+    return {
+      '--x': `${(random() * 100).toFixed(2)}%`,
+      '--size': `${(20 + random() * 10).toFixed(1)}px`,
+      '--box': wrap.box,
+      '--ribbon': wrap.ribbon,
+      '--fall': `${(18 + random() * 10).toFixed(1)}s`,
+      '--delay': `${(-random() * 28).toFixed(1)}s`,
+      '--drift': `${((random() - 0.5) * 140).toFixed(0)}px`,
+      '--sway': `${(3 + random() * 2.5).toFixed(1)}s`,
+      '--sway-distance': `${(10 + random() * 14).toFixed(0)}px`,
+      '--spin': `${(9 + random() * 8).toFixed(1)}s`,
+      '--turn': random() < 0.5 ? '-360deg' : '360deg',
+      '--opacity': (0.8 + random() * 0.15).toFixed(2),
+    } as CSSProperties;
+  });
+})();
+
+/** A wrapped present with a bow, coloured by its piece's `--box` and `--ribbon`. Drawn inside each `.present`. */
+export function Present() {
+  return (
+    <svg viewBox="0 0 24 26" focusable="false">
+      <path className="present-ribbon" d="M12 8.5C9.5 4.5 5 3.2 4.6 5.6C4.2 8 8 8.8 12 8.5ZM12 8.5C14.5 4.5 19 3.2 19.4 5.6C19.8 8 16 8.8 12 8.5Z" />
+      <rect className="present-box" x="2.5" y="12" width="19" height="13" rx="1" />
+      <rect className="present-shade" x="2.5" y="13" width="19" height="1.6" />
+      <rect className="present-box" x="1" y="8.5" width="22" height="4.5" rx="1" />
+      <rect className="present-shine" x="1" y="8.5" width="22" height="1.6" rx="0.8" />
+      <rect className="present-ribbon" x="10.4" y="8.5" width="3.2" height="16.5" />
+      <ellipse className="present-ribbon" cx="12" cy="8.6" rx="1.9" ry="1.4" />
+    </svg>
+  );
+}
 
 // --- Snow and fairy lights on the top edge of a box ---
 
