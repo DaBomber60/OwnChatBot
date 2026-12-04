@@ -92,6 +92,15 @@ html, body {
   min-height: 100dvh; /* Use dynamic viewport height for better mobile support */
 }
 
+/* Text fields never go below 16px at any screen size, since iOS zooms the page in when a field
+   with smaller text is focused. !important so no component, utility or inline style can shrink one. */
+input:not([type="button"], [type="checkbox"], [type="color"], [type="file"], [type="image"],
+  [type="radio"], [type="range"], [type="reset"], [type="submit"]),
+textarea,
+select {
+  font-size: max(16px, var(--font-size-base)) !important;
+}
+
 /* Typography */
 h1, h2, h3, h4, h5, h6 {
   font-weight: 600;

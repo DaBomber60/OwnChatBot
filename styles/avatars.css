@@ -221,7 +221,6 @@
 
 .avatar-generate-prompt {
   min-height: 5rem;
-  font-size: var(--font-size-sm);
 }
 
 @media (max-width: 480px) {

@@ -607,7 +607,7 @@ export default function ImportPage() {
                     <div className="flex items-center gap-2">
                       <input 
                         type="text" 
-                        className="form-input flex-1 text-sm font-mono" 
+                        className="form-input flex-1 font-mono" 
                         value="<ownchatbot_importer>" 
                         readOnly 
                       />
@@ -626,7 +626,7 @@ export default function ImportPage() {
                     <div className="flex items-center gap-2">
                       <input 
                         type="text" 
-                        className="form-input flex-1 text-sm font-mono" 
+                        className="form-input flex-1 font-mono" 
                         value={`${typeof window !== 'undefined' ? window.location.origin : ''}/api/import/receive`}
                         readOnly 
                       />
@@ -644,7 +644,7 @@ export default function ImportPage() {
                     <div className="flex items-center gap-2">
                       <input
                         type="password"
-                        className="form-input flex-1 text-sm font-mono"
+                        className="form-input flex-1 font-mono"
                         value={importTokenData?.token || 'Loading token...'}
                         readOnly
                       />
