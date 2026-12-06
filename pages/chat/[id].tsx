@@ -26,7 +26,7 @@ import { LorebooksModal } from '../../components/chat/LorebooksModal';
 import { useToast } from '../../components/ToastProvider';
 import { downloadSessionLog } from '../../lib/chat/debugDownload';
 import { VariantTempPopover } from '../../components/chat/VariantTempPopover';
-import { readSSEStream, isSSEResponse, performStreamingRequest, describeUnusableReply } from '../../lib/chat/streamSSE';
+import { readSSEStream, isSSEResponse, performStreamingRequestWithRetries, describeUnusableReply, isThinkingOnlyReply } from '../../lib/chat/streamSSE';
 import { fetchChatSettings } from '../../lib/chat/chatSettings';
 import { safeJson, toErrorDetail, extractErrorFromResponse } from '../../lib/chat/errorUtils';
 import { describeChatError, type ChatErrorCopy } from '../../lib/chat/errorCopy';
@@ -48,6 +48,10 @@ const CONTEXT_WARNING_PERCENT = 95;
 // The whole list re-renders on every reveal frame, so formatting is memoised by content.
 const FORMAT_CACHE_LIMIT = 400;
 const formatCache = new Map<string, string>();
+
+// Placeholder wording while a reply is pending; each automatic retry of a reasoning-only reply moves one step along.
+const THINKING_PHRASES = ['is thinking', 'is pondering', 'is daydreaming', 'is being oddly silent about all this'];
+const thinkingPhrase = (retry: number) => THINKING_PHRASES[Math.min(retry, THINKING_PHRASES.length - 1)];
 
 // Utility to format message content with newlines, italics, bold, and monospace code
 function formatMessage(content: string) {
@@ -99,6 +103,8 @@ export default function ChatSessionPage() {
   const [devMode, setDevMode] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [isModelThinking, setIsModelThinking] = useState(false);
+  // Automatic retries so far for the reply being generated; picks the thinking placeholder's wording.
+  const [thinkingRetry, setThinkingRetry] = useState(0);
   const [justFinishedStreaming, setJustFinishedStreaming] = useState(false);
   const [skipNextMessageUpdate, setSkipNextMessageUpdate] = useState(false);
   const [editingMessageIndex, setEditingMessageIndex] = useState<number | null>(null);
@@ -604,12 +610,14 @@ export default function ChatSessionPage() {
       
       smoothScrollToBottom(true);
 
-      reveal.start((text) => {
+      const showVariantText = (text: string) => {
         setVariantDisplayContent(prev => { const m = new Map(prev); m.set(messageId, text); return m; });
         maybeStartStreamingFollow();
-      });
+      };
+      setThinkingRetry(0);
+      reveal.start(showVariantText);
 
-      const result = await performStreamingRequest({
+      const result = await performStreamingRequestWithRetries({
         url: `/api/messages/${messageId}/variants`,
         body: {
           ...(opts?.temperature != null ? { temperature: opts.temperature } : {}),
@@ -641,6 +649,13 @@ export default function ChatSessionPage() {
           setGeneratingVariant(null);
           setIsModelThinking(false);
           stopStreamingFollow();
+        },
+      }, {
+        onRetry: (retry) => {
+          // Clear any whitespace the blank attempt left, so the thinking placeholder shows again
+          reveal.start(showVariantText);
+          showVariantText('');
+          setThinkingRetry(retry);
         },
       });
 
@@ -1835,7 +1850,7 @@ export default function ChatSessionPage() {
     });
     streamingMessageRef.current = '';
     smoothScrollToBottom(true);
-    reveal.start((text) => {
+    const showContinuation = (text: string) => {
       setMessages(prev => {
         const copy = [...prev];
         const lastIdx = copy.findLastIndex(m => m.role === 'assistant');
@@ -1845,9 +1860,10 @@ export default function ChatSessionPage() {
         return copy;
       });
       maybeStartStreamingFollow();
-    });
+    };
+    reveal.start(showContinuation);
 
-    const result = await performStreamingRequest({
+    const result = await performStreamingRequestWithRetries({
       url: '/api/chat',
       body: {
         sessionId: Number(id),
@@ -1888,11 +1904,22 @@ export default function ChatSessionPage() {
         streamingMessageRef.current = '';
         stopStreamingFollow();
       },
+    }, {
+      onRetry: () => {
+        streamingMessageRef.current = '';
+        reveal.start(showContinuation);
+        showContinuation('');
+      },
     });
 
     reveal.flush();
 
     if (result.wasAborted) return; // onAbort already cleaned up
+
+    // The retries above were for exactly this, so say so once they've run out
+    if (isThinkingOnlyReply(result)) {
+      showChatError(describeChatError('THINKING_ONLY', { provider: result.settings.aiProvider, attempts: result.attempts }));
+    }
 
     stopStreamingFollow();
     setLoading(false);
@@ -2074,7 +2101,7 @@ export default function ChatSessionPage() {
     setMessages(prev => [...prev, { role: 'assistant', content: '' }]);
     // A long user message can push the reply off-screen, so glide down before it starts
     smoothScrollToBottom(true);
-    reveal.start((text) => {
+    const showReplyText = (text: string) => {
       setMessages(prev => {
         const copy = [...prev];
         const last = copy[copy.length - 1];
@@ -2082,15 +2109,18 @@ export default function ChatSessionPage() {
         return copy;
       });
       maybeStartStreamingFollow();
-    });
+    };
+    setThinkingRetry(0);
+    reveal.start(showReplyText);
 
-    const result = await performStreamingRequest({
+    const body = {
+      sessionId: Number(id),
+      userMessage: formattedInput,
+      retry: !!retryMessage,
+    };
+    const result = await performStreamingRequestWithRetries({
       url: '/api/chat',
-      body: {
-        sessionId: Number(id),
-        userMessage: formattedInput,
-        retry: !!retryMessage,
-      },
+      body,
       abortControllerRef: streamingAbortController,
       onThinking: (thinking) => setIsModelThinking(thinking),
       onStreamChunk: (accumulated) => {
@@ -2120,6 +2150,15 @@ export default function ChatSessionPage() {
         if (note) setChatError({ ...error, detail: [error.detail, note].filter(Boolean).join('\n\n') });
       },
       onAbort: () => { reveal.flush(); setLoading(false); setIsStreaming(false); setIsModelThinking(false); },
+    }, {
+      // The first attempt already saved the user message
+      retryBody: { ...body, retry: true },
+      onRetry: (retry) => {
+        streamingMessageRef.current = '';
+        reveal.start(showReplyText);
+        showReplyText('');
+        setThinkingRetry(retry);
+      },
     });
 
     reveal.flush();
@@ -2394,7 +2433,7 @@ export default function ChatSessionPage() {
                     {(() => {
                       const isThinkingPlaceholder = !isUser && isLastAssistantMessage && !displayContent && (isModelThinking || loading || generatingVariant === messageId);
                       const displayText = isThinkingPlaceholder
-                        ? `*${session.character.name} is thinking...*`
+                        ? `*${session.character.name} ${thinkingPhrase(thinkingRetry)}...*`
                         : isUser && displayContent.includes(': ')
                           ? displayContent.replace(new RegExp(`^${session.persona.name}: `), '')
                           : displayContent;

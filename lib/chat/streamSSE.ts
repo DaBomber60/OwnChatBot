@@ -393,7 +393,10 @@ export async function performStreamingRequest(opts: StreamingRequestOpts): Promi
  * no visible text at all. Null when the reply is usable. The server never saves these replies,
  * so chat replies and variants both drop them and show this instead.
  */
-export function describeUnusableReply(result: StreamingRequestResult, replyText: string): ChatErrorCopy | null {
+export function describeUnusableReply(
+  result: StreamingRequestResult & { attempts?: number },
+  replyText: string,
+): ChatErrorCopy | null {
   const hitTokenCap = result.discardedReason === 'max_tokens';
   const hasReply = replyText.trim().length > 0;
   if (hasReply && !hitTokenCap) return null;
@@ -401,5 +404,62 @@ export function describeUnusableReply(result: StreamingRequestResult, replyText:
   const code: ChatErrorCode = hitTokenCap
     ? (result.sawThinking && !hasReply ? 'THINKING_TRUNCATED' : 'MAX_TOKENS')
     : (result.sawThinking ? 'THINKING_ONLY' : 'EMPTY_RESPONSE');
-  return describeChatError(code, { provider: result.settings.aiProvider, maxTokens: result.settings.maxTokens });
+  return describeChatError(code, {
+    provider: result.settings.aiProvider,
+    maxTokens: result.settings.maxTokens,
+    attempts: result.attempts,
+  });
+}
+
+/** A streamed reply that finished cleanly with reasoning but no visible text. */
+export function isThinkingOnlyReply(result: StreamingRequestResult): boolean {
+  return result.wasStreaming && !result.wasAborted && !result.errorShown
+    && result.discardedReason !== 'max_tokens' && result.sawThinking && !result.streamedContent.trim();
+}
+
+export type RetriedStreamingResult = StreamingRequestResult & {
+  /** Requests made for this reply, counting automatic retries. */
+  attempts: number;
+};
+
+export interface ThinkingOnlyRetryOpts {
+  /** Body for the retries, when it must differ from the first request's. */
+  retryBody?: StreamingRequestOpts['body'];
+  /** Runs before each retry (1 for the first), so the UI can reset and relabel. */
+  onRetry?: (retry: number) => void;
+}
+
+/**
+ * performStreamingRequest, asked again while the reply comes back as reasoning with no text, up
+ * to the `thinkingOnlyRetries` setting. Each attempt is a fresh request with its own stall timers.
+ * A streamed failure is left for the caller to report (see describeUnusableReply); a non-streamed
+ * one, which the server reports as an error, goes to `onError` once the retries run out.
+ */
+export async function performStreamingRequestWithRetries(
+  opts: StreamingRequestOpts,
+  retry: ThinkingOnlyRetryOpts = {},
+): Promise<RetriedStreamingResult> {
+  let settings = opts.chatSettings;
+  for (let attempts = 1; ; attempts++) {
+    let heldThinkingOnly = false;
+    const result = await performStreamingRequest({
+      ...opts,
+      chatSettings: settings,
+      body: attempts > 1 && retry.retryBody ? retry.retryBody : opts.body,
+      // Held back until we know whether another attempt is coming.
+      onError: async (error) => {
+        if (error.code === 'THINKING_ONLY') heldThinkingOnly = true;
+        else await opts.onError(error);
+      },
+    });
+    settings = result.settings;
+    const thinkingOnly = heldThinkingOnly || isThinkingOnlyReply(result);
+    if (!thinkingOnly || attempts > settings.thinkingOnlyRetries) {
+      if (heldThinkingOnly) {
+        await opts.onError(describeChatError('THINKING_ONLY', { provider: settings.aiProvider, attempts }));
+      }
+      return { ...result, attempts };
+    }
+    retry.onRetry?.(attempts);
+  }
 }

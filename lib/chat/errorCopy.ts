@@ -35,6 +35,8 @@ export interface ChatErrorContext {
   stallSeconds?: number;
   /** Seconds the provider asked us to wait before trying again. */
   retryAfterSeconds?: number;
+  /** Requests made for this reply, counting automatic retries. */
+  attempts?: number;
   maxTokens?: number;
   /** Model name the provider rejected. */
   model?: string;
@@ -92,6 +94,12 @@ export function describeChatError(code: ChatErrorCode, ctx: ChatErrorContext = {
 
   switch (code) {
     case 'THINKING_ONLY':
+      if (ctx.attempts && ctx.attempts > 1) {
+        return copy(
+          `The AI thought to itself ${ctx.attempts} times in a row, but never actually said anything.`,
+          `Each attempt came back with reasoning but no reply, which can mean ${api} is having trouble. Give it a few minutes before trying again, or turn off Reasoning in Settings.`,
+        );
+      }
       return copy(
         'The AI thought to itself for a while, then forgot to actually say anything.',
         "It sent us its reasoning but never got around to a reply. You're safe to retry sending the message — this usually sorts itself out.",

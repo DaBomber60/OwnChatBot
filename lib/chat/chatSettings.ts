@@ -14,6 +14,17 @@ export interface ChatSettings {
   maxTokens: number;
   apiFailureTimeout: number;
   aiProvider: AIProvider;
+  /** Automatic retries when a reply comes back as reasoning with no text. */
+  thinkingOnlyRetries: number;
+}
+
+export const DEFAULT_THINKING_ONLY_RETRIES = 3;
+export const THINKING_ONLY_RETRIES_MAX = 5;
+
+/** Clamp the thinking-only retry count to [0, THINKING_ONLY_RETRIES_MAX]; 0 turns retries off. */
+export function clampThinkingOnlyRetries(n: number): number {
+  if (!Number.isFinite(n)) return DEFAULT_THINKING_ONLY_RETRIES;
+  return Math.max(0, Math.min(THINKING_ONLY_RETRIES_MAX, Math.round(n)));
 }
 
 /** Human-readable display names for AI providers. */
@@ -35,5 +46,6 @@ export async function fetchChatSettings(): Promise<ChatSettings> {
     maxTokens: s.maxTokens ? Math.max(MAX_TOKENS_MIN, Math.min(MAX_TOKENS_MAX, parseInt(s.maxTokens))) : DEFAULT_MAX_TOKENS,
     apiFailureTimeout: s.apiFailureTimeout ? clampApiFailureTimeout(parseInt(s.apiFailureTimeout)) : DEFAULT_API_FAILURE_TIMEOUT,
     aiProvider: (s.aiProvider as AIProvider) || 'deepseek',
+    thinkingOnlyRetries: clampThinkingOnlyRetries(parseInt(s.thinkingOnlyRetries ?? '', 10)),
   };
 }

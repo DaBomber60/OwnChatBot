@@ -15,6 +15,7 @@ import {
 } from '../lib/lorebook/constants';
 import { readLoreSettings } from '../lib/lorebook/settings';
 import { SEASONAL_THEME_OPTIONS, parseSeasonalThemeMode, type SeasonalThemeMode } from '../lib/seasonalTheme';
+import { DEFAULT_THINKING_ONLY_RETRIES, THINKING_ONLY_RETRIES_MAX, clampThinkingOnlyRetries } from '../lib/chat/chatSettings';
 
 /** Sentinel <option> value that switches the model field back to free text. */
 const CUSTOM_MODEL_OPTION = '__custom__';
@@ -54,6 +55,7 @@ interface SettingsState {
   deepseekThinking: 'disabled' | 'enabled';
   deepseekReasoningEffort: 'high' | 'max';
   deepseekThinkingGuidance: string;
+  thinkingOnlyRetries: number;
   // Lorebooks
   loreLimit: number;
   loreKeepActiveTurns: number;
@@ -96,6 +98,7 @@ const initialSettingsState: SettingsState = {
   deepseekThinking: 'disabled',
   deepseekReasoningEffort: 'high',
   deepseekThinkingGuidance: DEFAULT_THINKING_GUIDANCE,
+  thinkingOnlyRetries: DEFAULT_THINKING_ONLY_RETRIES,
   loreLimit: DEFAULT_LORE_LIMIT,
   loreKeepActiveTurns: DEFAULT_LORE_KEEP_ACTIVE_TURNS,
   globalLoreEnabled: true,
@@ -152,6 +155,7 @@ function settingsFromDb(db: Record<string, string>): SettingsState {
     deepseekThinking: db.deepseekThinking === 'enabled' ? 'enabled' : 'disabled',
     deepseekReasoningEffort: db.deepseekReasoningEffort === 'max' ? 'max' : 'high',
     deepseekThinkingGuidance: db.deepseekThinkingGuidance ?? DEFAULT_THINKING_GUIDANCE,
+    thinkingOnlyRetries: clampThinkingOnlyRetries(parseInt(db.thinkingOnlyRetries ?? '', 10)),
     loreLimit: lore.loreLimit,
     loreKeepActiveTurns: lore.keepActiveTurns,
     globalLoreEnabled: lore.globalLoreDefault,
@@ -528,6 +532,7 @@ export default function SettingsPage() {
           deepseekThinking: state.deepseekThinking,
           deepseekReasoningEffort: state.deepseekReasoningEffort,
           deepseekThinkingGuidance: state.deepseekThinkingGuidance,
+          thinkingOnlyRetries: String(state.thinkingOnlyRetries),
           loreLimit: String(state.loreLimit),
           loreKeepActiveTurns: String(state.loreKeepActiveTurns),
           globalLoreEnabled: String(state.globalLoreEnabled),
@@ -1135,6 +1140,28 @@ export default function SettingsPage() {
                     <option value="max">Max</option>
                   </select>
                   <p className="settings-hint">Controls how much reasoning effort the model applies.</p>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">
+                    Retries when the AI only thinks: {state.thinkingOnlyRetries === 0 ? 'off' : state.thinkingOnlyRetries}
+                  </label>
+                  <input
+                    type="range"
+                    min="0"
+                    max={THINKING_ONLY_RETRIES_MAX}
+                    step="1"
+                    value={state.thinkingOnlyRetries}
+                    onChange={e => dispatch({ type: 'SET_FIELD', field: 'thinkingOnlyRetries', value: parseInt(e.target.value) })}
+                    className="form-range w-full"
+                  />
+                  <div className="settings-range-scale">
+                    <span>Off</span>
+                    <span>{DEFAULT_THINKING_ONLY_RETRIES} (default)</span>
+                    <span>{THINKING_ONLY_RETRIES_MAX}</span>
+                  </div>
+                  <p className="settings-hint">
+                    If a reply comes back with reasoning but no text, it&apos;s asked for again automatically, up to this many times, before an error is shown.
+                  </p>
                 </div>
                 <div className="form-group">
                   <label className="form-label">Thinking Guidance</label>

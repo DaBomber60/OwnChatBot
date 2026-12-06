@@ -18,7 +18,10 @@ jest.mock('../lib/aiProvider', () => ({
   failureTimeoutMs: (_seconds: number, streaming: boolean) => (streaming ? 120 : 40),
 }));
 
-import { performStreamingRequest, describeUnusableReply, type StreamingRequestResult } from '../lib/chat/streamSSE';
+import {
+  performStreamingRequest, performStreamingRequestWithRetries, describeUnusableReply,
+  type StreamingRequestResult,
+} from '../lib/chat/streamSSE';
 import type { ChatSettings } from '../lib/chat/chatSettings';
 
 const originalFetch = global.fetch;
@@ -32,6 +35,7 @@ const settings: ChatSettings = {
   maxTokens: 4096,
   apiFailureTimeout: 20,
   aiProvider: 'deepseek',
+  thinkingOnlyRetries: 0,
 };
 
 const encoder = new TextEncoder();
@@ -246,6 +250,85 @@ describe('describeUnusableReply', () => {
   it('tells a reply cut off by the token cap from reasoning that used the whole budget', () => {
     expect(describeUnusableReply(finished({ discardedReason: 'max_tokens' }), 'cut off mid-')?.code).toBe('MAX_TOKENS');
     expect(describeUnusableReply(finished({ discardedReason: 'max_tokens', sawThinking: true }), '')?.code).toBe('THINKING_TRUNCATED');
+  });
+});
+
+describe('performStreamingRequestWithRetries', () => {
+  type Script = (controller: ReadableStreamDefaultController<Uint8Array>) => void;
+  const thinkingOnly: Script = (c) => {
+    c.enqueue(encoder.encode('data: {"thinking":true}\n\n'));
+    c.enqueue(encoder.encode('data: [DONE]\n\n'));
+    c.close();
+  };
+  const withRetries = (n: number, over: Partial<ChatSettings> = {}) => ({ ...settings, thinkingOnlyRetries: n, ...over });
+
+  /** Answers each request with the next script (repeating the last), recording the request bodies. */
+  function stubAttempts(...scripts: Script[]) {
+    const bodies: Array<{ retry?: boolean }> = [];
+    global.fetch = jest.fn(async (_url: unknown, init: RequestInit) => {
+      bodies.push(JSON.parse(String(init.body)));
+      const script = scripts[Math.min(bodies.length - 1, scripts.length - 1)]!;
+      return new Response(new ReadableStream<Uint8Array>({ start: script }), { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+    }) as unknown as typeof fetch;
+    return bodies;
+  }
+
+  it('asks again with a fresh request until a reasoning-only reply becomes a real one', async () => {
+    const bodies = stubAttempts(thinkingOnly, thinkingOnly, (c) => {
+      c.enqueue(frame('Finally.'));
+      c.enqueue(encoder.encode('data: [DONE]\n\n'));
+      c.close();
+    });
+    const onRetry = jest.fn();
+    const onError = jest.fn();
+
+    const result = await performStreamingRequestWithRetries(
+      baseOpts({ body: { userMessage: 'hi' }, chatSettings: withRetries(3), onError }),
+      { retryBody: { userMessage: 'hi', retry: true }, onRetry },
+    );
+
+    expect(result.streamedContent).toBe('Finally.');
+    expect(result.attempts).toBe(3);
+    expect(onRetry.mock.calls).toEqual([[1], [2]]);
+    expect(bodies.map(b => b.retry)).toEqual([undefined, true, true]);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('gives up after the configured retries and counts every attempt in the error', async () => {
+    stubAttempts(thinkingOnly);
+
+    const result = await performStreamingRequestWithRetries(baseOpts({ chatSettings: withRetries(3) }));
+
+    expect(global.fetch).toHaveBeenCalledTimes(4);
+    expect(result.attempts).toBe(4);
+    const error = describeUnusableReply(result, result.streamedContent);
+    expect(error?.code).toBe('THINKING_ONLY');
+    expect(error?.title).toContain('4 times');
+  });
+
+  it('leaves a reply that never reasoned alone', async () => {
+    stubAttempts((c) => { c.enqueue(encoder.encode('data: [DONE]\n\n')); c.close(); });
+
+    const result = await performStreamingRequestWithRetries(baseOpts({ chatSettings: withRetries(3) }));
+
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(result.attempts).toBe(1);
+  });
+
+  it('retries a non-streamed reasoning-only reply, which the server reports as an error', async () => {
+    global.fetch = jest.fn(async () => new Response(
+      JSON.stringify({ error: 'The model returned reasoning but no reply', code: 'UPSTREAM_THINKING_ONLY' }),
+      { status: 500, headers: { 'Content-Type': 'application/json' } },
+    )) as unknown as typeof fetch;
+    const onError = jest.fn();
+
+    const result = await performStreamingRequestWithRetries(baseOpts({ chatSettings: withRetries(2, { stream: false }), onError }));
+
+    expect(global.fetch).toHaveBeenCalledTimes(3);
+    expect(result.attempts).toBe(3);
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError.mock.calls[0][0].code).toBe('THINKING_ONLY');
+    expect(onError.mock.calls[0][0].title).toContain('3 times');
   });
 });
 

@@ -15,6 +15,13 @@ describe('describeChatError', () => {
     expect(empty.body).toMatch(/retry/i);
   });
 
+  it('counts the attempts and points at the provider once automatic retries run out', () => {
+    const copy = describeChatError('THINKING_ONLY', { provider: 'deepseek', attempts: 4 });
+    expect(copy.title).toContain('4 times');
+    expect(copy.body).toContain('DeepSeek');
+    expect(describeChatError('THINKING_ONLY', { attempts: 1 }).title).not.toMatch(/times/);
+  });
+
   it('names the token budget when reasoning exhausted it', () => {
     const copy = describeChatError('THINKING_TRUNCATED', { provider: 'deepseek', maxTokens: 512 });
     expect(copy.body).toContain('512');
