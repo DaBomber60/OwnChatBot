@@ -82,6 +82,16 @@ export function filterProviderModels(provider: ModelListProvider, ids: string[])
   return Array.from(new Set(kept)).sort();
 }
 
+/**
+ * The model requested when no per-call model is given: the saved override, else the provider's
+ * preset. Empty for a custom provider with no model name, which has no preset.
+ */
+export function configuredModelName(provider: AIProvider, modelName: string | undefined): string {
+  const saved = modelName?.trim();
+  if (saved) return saved;
+  return provider === 'custom' ? '' : PRESET_CONFIG[provider]?.model ?? '';
+}
+
 export async function getAIConfig(): Promise<AIConfig | { error: string; code: string }> {
   // Pull ALL relevant settings in a single query — includes AI provider config
   // plus temperature, maxTokens, maxCharacters, summaryPrompt, and lore settings to avoid extra round-trips.
@@ -128,7 +138,7 @@ export async function getAIConfig(): Promise<AIConfig | { error: string; code: s
     model = (map.modelName || 'model-name-here').trim();
   } else {
     url = PRESET_CONFIG[provider].url;
-    model = map.modelName?.trim() || PRESET_CONFIG[provider].model;
+    model = configuredModelName(provider, map.modelName);
   }
 
   const enableTemperature = map.modelEnableTemperature === undefined

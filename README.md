@@ -154,10 +154,12 @@ npm run dev
 - Add user messages; AI responds (streaming if enabled)
 - Notes modal → personal notes (not sent to AI)
 - Summary modal → auto-generate or incremental update summary
+- Menu → model picker switches the model for all chats (same as changing it in Settings)
 - Clone session to branch storylines without losing history
 
 ### Working with Variants
 - On an AI message: Generate variant → cycle (left/right)
+- Long-press Generate variant to choose a model and temperature for just that variant
 - Commit chosen variant to finalize
 - Cleanup removes uncommitted variants
 

@@ -10,6 +10,7 @@ import { useSummary } from '../../hooks/chat/useSummary';
 import { useChatScroll } from '../../hooks/chat/useChatScroll';
 import { useChatViewport } from '../../hooks/chat/useChatViewport';
 import { useStreamReveal } from '../../hooks/chat/useStreamReveal';
+import { useModelOptions } from '../../hooks/chat/useModelOptions';
 import { ChatHeader } from '../../components/chat/ChatHeader';
 import { ChatInput } from '../../components/chat/ChatInput';
 import { SummaryModal } from '../../components/chat/SummaryModal';
@@ -25,7 +26,7 @@ import { LorebooksModal } from '../../components/chat/LorebooksModal';
 import { useToast } from '../../components/ToastProvider';
 import { downloadSessionLog } from '../../lib/chat/debugDownload';
 import { VariantTempPopover } from '../../components/chat/VariantTempPopover';
-import { readSSEStream, isSSEResponse, performStreamingRequest } from '../../lib/chat/streamSSE';
+import { readSSEStream, isSSEResponse, performStreamingRequest, describeUnusableReply } from '../../lib/chat/streamSSE';
 import { fetchChatSettings } from '../../lib/chat/chatSettings';
 import { safeJson, toErrorDetail, extractErrorFromResponse } from '../../lib/chat/errorUtils';
 import { describeChatError, type ChatErrorCopy } from '../../lib/chat/errorCopy';
@@ -112,6 +113,9 @@ export default function ChatSessionPage() {
   const [variantTempPopover, setVariantTempPopover] = useState<{ messageId: number | null; x: number; y: number } | null>(null);
   const [variantTempValue, setVariantTempValue] = useState<number>(0.7);
   const [settingsTemperature, setSettingsTemperature] = useState<number>(0.7);
+  // Model picked in the popover; empty means the saved model.
+  const [variantModel, setVariantModel] = useState('');
+  const { currentModel, modelOptions, saveModel } = useModelOptions();
   const variantButtonPressTimerRef = useRef<NodeJS.Timeout | null>(null);
   // API error modal
   const [showErrorModal, setShowErrorModal] = useState(false);
@@ -542,7 +546,7 @@ export default function ChatSessionPage() {
   };
 
   // Generate a new variant for a message
-  const generateVariant = async (messageId: number, opts?: { temperature?: number }) => {
+  const generateVariant = async (messageId: number, opts?: { temperature?: number; model?: string }) => {
     if (generatingVariant || loading || isStreaming) return;
 
     // Helper to revert a placeholder variant on error/abort
@@ -607,7 +611,10 @@ export default function ChatSessionPage() {
 
       const result = await performStreamingRequest({
         url: `/api/messages/${messageId}/variants`,
-        body: { ...(opts?.temperature != null ? { temperature: opts.temperature } : {}) },
+        body: {
+          ...(opts?.temperature != null ? { temperature: opts.temperature } : {}),
+          ...(opts?.model ? { model: opts.model } : {}),
+        },
         abortControllerRef: variantAbortController,
         skipSettingsInBody: true,
         onThinking: (thinking) => setIsModelThinking(thinking),
@@ -642,11 +649,18 @@ export default function ChatSessionPage() {
       if (result.wasAborted) return;
       setIsModelThinking(false);
 
-      // The server discards a reply cut short by the token cap, so drop the placeholder too
-      if (result.discardedReason === 'max_tokens') {
+      // onError has already shown the problem and dropped the placeholder
+      if (result.errorShown) {
+        stopStreamingFollow();
+        return;
+      }
+
+      // The server only saves a complete reply, so drop the placeholder for a cut-off or empty one
+      const replyError = result.wasStreaming ? describeUnusableReply(result, result.streamedContent) : null;
+      if (replyError) {
         reveal.reset();
         revertVariantPlaceholder(messageId);
-        showChatError(describeChatError('MAX_TOKENS', { maxTokens: result.settings.maxTokens }));
+        showChatError(replyError);
         stopStreamingFollow();
         return;
       }
@@ -693,6 +707,7 @@ export default function ChatSessionPage() {
     variantButtonPressTimerRef.current = setTimeout(() => {
   // Default the slider to the current settings value when opening
   setVariantTempValue(isFinite(settingsTemperature) ? settingsTemperature : 0.7);
+      setVariantModel('');
       setVariantTempPopover({ messageId, x: clientX, y: clientY });
     }, VARIANT_LONG_PRESS_MS);
   };
@@ -710,7 +725,17 @@ export default function ChatSessionPage() {
     const mid = variantTempPopover?.messageId;
     if (!mid) return;
     closeVariantTempPopover();
-    await generateVariant(mid, { temperature: variantTempValue });
+    await generateVariant(mid, { temperature: variantTempValue, model: variantModel || currentModel });
+  };
+
+  // The burger-menu picker changes the model for every chat, like saving it on the Settings page.
+  const selectModel = async (model: string) => {
+    try {
+      await saveModel(model);
+      showToast(`Model changed to ${model}`);
+    } catch {
+      showToast('Could not change the model. Please try again.', 'error');
+    }
   };
 
   // Load temperature from settings to use as default popover value
@@ -2104,18 +2129,11 @@ export default function ChatSessionPage() {
     // A failed or discarded stream leaves the user message "sent" so Retry works, but the server
     // never persists a half-written reply, so the assistant bubble goes either way.
     // Only an explicit Stop returns the text to the input box.
-    const hitTokenCap = result.discardedReason === 'max_tokens';
-    const streamFailed = result.wasStreaming
-      && (result.errorShown || hitTokenCap || streamingMessageRef.current.length === 0);
-    if (streamFailed) {
-      if (!result.errorShown) {
-        const ctx = { provider: result.settings.aiProvider, maxTokens: result.settings.maxTokens };
-        // Reasoning that ate the whole budget reads very differently to a plain cut-off reply.
-        const code = hitTokenCap
-          ? (result.sawThinking && !streamingMessageRef.current ? 'THINKING_TRUNCATED' : 'MAX_TOKENS')
-          : (result.sawThinking ? 'THINKING_ONLY' : 'EMPTY_RESPONSE');
-        showChatError(describeChatError(code, ctx));
-      }
+    const replyError = result.wasStreaming && !result.errorShown
+      ? describeUnusableReply(result, streamingMessageRef.current)
+      : null;
+    if (result.wasStreaming && (result.errorShown || replyError)) {
+      if (replyError) showChatError(replyError);
       // Drop the streaming placeholder (never has a server id) but keep the user message
       reveal.reset();
       setMessages(prev => {
@@ -2237,6 +2255,9 @@ export default function ChatSessionPage() {
         onDownloadResponse={handleDownloadResponse}
         truncationActive={!!truncationInfo?.wasTruncated}
         onOpenTruncationInfo={() => setShowTruncationModal(true)}
+        currentModel={currentModel}
+        modelOptions={modelOptions}
+        onSelectModel={selectModel}
       />
 
       {/* Chat Messages */}
@@ -2515,6 +2536,9 @@ export default function ChatSessionPage() {
           y={variantTempPopover.y}
           tempValue={variantTempValue}
           setTempValue={setVariantTempValue}
+          model={variantModel || currentModel}
+          setModel={setVariantModel}
+          modelOptions={modelOptions}
           onGenerate={sendVariantWithTemp}
           onClose={closeVariantTempPopover}
         />

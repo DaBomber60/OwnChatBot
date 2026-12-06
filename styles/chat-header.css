@@ -152,6 +152,60 @@
   background: color-mix(in srgb, var(--warning) 28%, transparent);
 }
 
+/* Model picker, styled to match the menu buttons around it */
+.burger-menu-select {
+  position: relative;
+  transition: transform 0.2s ease;
+}
+
+.burger-menu-select:hover {
+  transform: translateY(-1px);
+}
+
+.burger-menu-select__icon,
+.burger-menu-select::after {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.burger-menu-select__icon {
+  left: var(--space-6);
+  font-size: var(--font-size-sm);
+}
+
+.burger-menu-select::after {
+  content: '▾';
+  right: var(--space-4);
+  color: var(--text-secondary);
+}
+
+.burger-menu-select__input {
+  width: 100%;
+  appearance: none;
+  padding: var(--space-3) var(--space-10) var(--space-3) calc(var(--space-6) + 1.375rem);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.burger-menu-select:hover .burger-menu-select__input {
+  background-color: var(--bg-hover);
+  border-color: var(--border-accent);
+  box-shadow: var(--shadow-md);
+}
+
+.burger-menu-select__input:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
 /* Focus styles for menu items */
 .btn-menu-item:focus {
   outline: 2px solid var(--primary);

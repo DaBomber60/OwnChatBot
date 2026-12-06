@@ -18,7 +18,7 @@ jest.mock('../lib/aiProvider', () => ({
   failureTimeoutMs: (_seconds: number, streaming: boolean) => (streaming ? 120 : 40),
 }));
 
-import { performStreamingRequest } from '../lib/chat/streamSSE';
+import { performStreamingRequest, describeUnusableReply, type StreamingRequestResult } from '../lib/chat/streamSSE';
 import type { ChatSettings } from '../lib/chat/chatSettings';
 
 const originalFetch = global.fetch;
@@ -195,6 +195,57 @@ describe('performStreamingRequest — thinking detection', () => {
 
     expect(result.sawThinking).toBe(true);
     expect(result.thinkingMs).toBeGreaterThan(0);
+  });
+
+  it('keeps waiting through a long think while thinking frames keep arriving', async () => {
+    // Reasoning outlasts both stall windows; the server's repeated frames keep it alive.
+    stubSSE((controller) => {
+      let beats = 0;
+      const tick = setInterval(() => {
+        beats++;
+        controller.enqueue(thinkingFrame(true));
+        if (beats === 6) {
+          clearInterval(tick);
+          controller.enqueue(frame('the reply'));
+          controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+        }
+      }, 30);
+    });
+    const onError = jest.fn();
+
+    const result = await performStreamingRequest(baseOpts({ onError }));
+
+    expect(result.timedOut).toBe(false);
+    expect(onError).not.toHaveBeenCalled();
+    expect(result.streamedContent).toBe('the reply');
+  });
+
+  it('reports reasoning that stops arriving as a stalled think, not an unreachable API', async () => {
+    stubSSE((controller) => { controller.enqueue(thinkingFrame(true)); });
+    const onError = jest.fn();
+
+    const result = await performStreamingRequest(baseOpts({ onError }));
+
+    expect(result.timedOut).toBe(true);
+    expect(onError.mock.calls[0][0].code).toBe('THINKING_STALLED');
+  });
+});
+
+describe('describeUnusableReply', () => {
+  const finished = (over: Partial<StreamingRequestResult> = {}): StreamingRequestResult => ({
+    settings, streamedContent: '', wasStreaming: true, wasAborted: false, timedOut: false,
+    errorShown: false, sawThinking: false, thinkingMs: 0, ...over,
+  });
+
+  it('flags reasoning with no reply, and a blank reply, but accepts visible text', () => {
+    expect(describeUnusableReply(finished({ sawThinking: true }), '')?.code).toBe('THINKING_ONLY');
+    expect(describeUnusableReply(finished(), ' \n ')?.code).toBe('EMPTY_RESPONSE');
+    expect(describeUnusableReply(finished({ sawThinking: true }), 'Hello')).toBeNull();
+  });
+
+  it('tells a reply cut off by the token cap from reasoning that used the whole budget', () => {
+    expect(describeUnusableReply(finished({ discardedReason: 'max_tokens' }), 'cut off mid-')?.code).toBe('MAX_TOKENS');
+    expect(describeUnusableReply(finished({ discardedReason: 'max_tokens', sawThinking: true }), '')?.code).toBe('THINKING_TRUNCATED');
   });
 });
 

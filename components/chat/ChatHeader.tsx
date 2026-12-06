@@ -19,6 +19,10 @@ interface ChatHeaderProps {
   /** Truncation is only active once the history stopped fitting in the context window. */
   truncationActive?: boolean;
   onOpenTruncationInfo?: () => void;
+  /** Site-wide model; the picker is hidden when there are no options. */
+  currentModel: string;
+  modelOptions: string[];
+  onSelectModel: (model: string) => void;
 }
 
 export function ChatHeader({
@@ -26,6 +30,7 @@ export function ChatHeader({
   headerRef, onOpenNotes, onOpenSummary, onOpenLorebooks,
   onDownloadLog, onDownloadRequest, onDownloadResponse,
   truncationActive, onOpenTruncationInfo,
+  currentModel, modelOptions, onSelectModel,
 }: ChatHeaderProps) {
   const router = useRouter();
 
@@ -83,6 +88,21 @@ export function ChatHeader({
               <button className="btn btn-secondary btn-menu-item" onClick={() => { onOpenLorebooks(); setIsBurgerMenuOpen(false); }}>
                 📖 Lorebooks
               </button>
+              {modelOptions.length > 0 && (
+                <div className="burger-menu-select" title="Model used for all chats">
+                  <span className="burger-menu-select__icon" aria-hidden="true">🤖</span>
+                  <select
+                    className="burger-menu-select__input"
+                    aria-label="Model"
+                    value={currentModel}
+                    onChange={(e) => onSelectModel(e.target.value)}
+                  >
+                    {modelOptions.map(m => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
           </div>
 

@@ -244,6 +244,8 @@ export const schemas = {
   variantGenerate: z.object({
     stream: z.boolean().optional().default(false),
     temperature: z.number().min(0).max(2).optional(),
+    // One-off model for this variant; the saved modelName setting is left alone.
+    model: z.string().trim().min(1).max(200).optional(),
   }),
 
   // P1: Import receive endpoint (external tool → app)

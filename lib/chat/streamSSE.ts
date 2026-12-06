@@ -297,8 +297,9 @@ export async function performStreamingRequest(opts: StreamingRequestOpts): Promi
 
   // 6. SSE streaming path
   if (streamSetting && res.body && isSSEResponse(res)) {
-    // Stall detection: `apiFailureTimeout` to produce the first content, then a
-    // rolling window of twice that between chunks for the rest of the stream.
+    // Stall detection: `apiFailureTimeout` for the stream to show signs of life, then a rolling
+    // window of twice that between content or thinking frames. The server repeats thinking
+    // frames while reasoning streams in, so a long think isn't mistaken for a dead stream.
     const firstContentMs = failureTimeoutMs(settings.apiFailureTimeout, false);
     const idleMs = failureTimeoutMs(settings.apiFailureTimeout, true);
     let firstContentReceived = false;
@@ -317,9 +318,12 @@ export async function performStreamingRequest(opts: StreamingRequestOpts): Promi
       if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }
     };
     const reportTimeout = async () => {
+      const stallSeconds = settings.apiFailureTimeout * STREAM_TIMEOUT_MULTIPLIER;
       if (firstContentReceived) {
         // Content had started, so surface it as a stalled stream rather than "API is down"
-        await fail('UPSTREAM_STALLED', { stallSeconds: settings.apiFailureTimeout * STREAM_TIMEOUT_MULTIPLIER });
+        await fail('UPSTREAM_STALLED', { stallSeconds });
+      } else if (sawThinking) {
+        await fail('THINKING_STALLED', { stallSeconds });
       } else {
         await fail('UPSTREAM_DOWN', { timeoutSeconds: settings.apiFailureTimeout });
       }
@@ -331,7 +335,10 @@ export async function performStreamingRequest(opts: StreamingRequestOpts): Promi
         firstContentReceived = true;
         armStallTimer(idleMs);
         onStreamChunk(accumulated);
-      }, trackThinking, trackStatus);
+      }, (isThinking) => {
+        armStallTimer(idleMs);
+        trackThinking(isThinking);
+      }, trackStatus);
       clearStallTimer();
       // The stream can close cleanly in the same tick our timer fires; still a timeout.
       if (timedOut) {
@@ -379,4 +386,20 @@ export async function performStreamingRequest(opts: StreamingRequestOpts): Promi
   }
 
   return result({ streamedContent, wasAborted });
+}
+
+/**
+ * The error for a finished stream with no reply worth keeping: cut short by the token cap, or
+ * no visible text at all. Null when the reply is usable. The server never saves these replies,
+ * so chat replies and variants both drop them and show this instead.
+ */
+export function describeUnusableReply(result: StreamingRequestResult, replyText: string): ChatErrorCopy | null {
+  const hitTokenCap = result.discardedReason === 'max_tokens';
+  const hasReply = replyText.trim().length > 0;
+  if (hasReply && !hitTokenCap) return null;
+  // Reasoning that ate the whole budget reads very differently to a plain cut-off reply.
+  const code: ChatErrorCode = hitTokenCap
+    ? (result.sawThinking && !hasReply ? 'THINKING_TRUNCATED' : 'MAX_TOKENS')
+    : (result.sawThinking ? 'THINKING_ONLY' : 'EMPTY_RESPONSE');
+  return describeChatError(code, { provider: result.settings.aiProvider, maxTokens: result.settings.maxTokens });
 }

@@ -247,6 +247,21 @@ describe('schemas.upsertSettings', () => {
 });
 
 // ---------------------------------------------------------------------------
+// Zod schemas — variantGenerate
+// ---------------------------------------------------------------------------
+describe('schemas.variantGenerate', () => {
+  it('accepts a one-off model and trims it', () => {
+    const result = schemas.variantGenerate.safeParse({ temperature: 0.4, model: ' deepseek-v4-pro ' });
+    expect(result.success && result.data.model).toBe('deepseek-v4-pro');
+  });
+
+  it('rejects a blank or oversized model', () => {
+    expect(schemas.variantGenerate.safeParse({ model: '   ' }).success).toBe(false);
+    expect(schemas.variantGenerate.safeParse({ model: 'm'.repeat(201) }).success).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Zod schemas — generateCharacter
 // ---------------------------------------------------------------------------
 describe('schemas.generateCharacter', () => {

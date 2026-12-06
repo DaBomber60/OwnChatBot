@@ -83,6 +83,21 @@
   opacity: 0.75;
   margin-bottom: 10px;
 }
+.variant-temp-label {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.variant-temp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.variant-temp-model {
+  padding: 6px 10px;
+  border-radius: 8px;
+}
 .variant-temp-slider-row {
   display: flex;
   align-items: center;

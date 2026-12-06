@@ -51,6 +51,8 @@ export interface UpstreamBodyOpts {
   temperature?: number;
   /** Max tokens to request. Defaults to the configured value. */
   maxTokens?: number;
+  /** Model to request. Defaults to the configured value. */
+  model?: string;
 }
 
 /**
@@ -58,12 +60,13 @@ export interface UpstreamBodyOpts {
  * model, temperature, stream, max-tokens field, thinking, messages.
  */
 export function buildUpstreamBody(cfg: AIConfig, opts: UpstreamBodyOpts): Record<string, unknown> {
-  const tokenField = tokenFieldFor(cfg.provider, cfg.model, cfg.tokenFieldOverride);
+  const model = opts.model ?? cfg.model;
+  const tokenField = tokenFieldFor(cfg.provider, model, cfg.tokenFieldOverride);
   const temperature = opts.temperature ?? cfg.temperature;
-  const normTemp = normalizeTemperature(cfg.provider, cfg.model, temperature, cfg.enableTemperature);
+  const normTemp = normalizeTemperature(cfg.provider, model, temperature, cfg.enableTemperature);
   const maxTokens = opts.maxTokens ?? cfg.maxTokens;
   return {
-    model: cfg.model,
+    model,
     ...(normTemp !== undefined ? { temperature: normTemp } : {}),
     stream: opts.stream,
     ...(maxTokens ? { [tokenField]: maxTokens } : {}),

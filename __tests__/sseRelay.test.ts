@@ -4,7 +4,7 @@
  * Tests for lib/sseRelay.ts — the shared upstream→client SSE relay used by
  * chat generation and variant generation.
  */
-import { relayUpstreamSSE } from '../lib/sseRelay';
+import { relayUpstreamSSE, THINKING_PULSE_MS } from '../lib/sseRelay';
 
 function readerFrom(...chunks: Array<string | Uint8Array>): ReadableStreamDefaultReader<Uint8Array> {
   const encoder = new TextEncoder();
@@ -55,6 +55,20 @@ describe('relayUpstreamSSE', () => {
     expect(res.written).toContain('data: [DONE]\n\n');
   });
 
+  it('holds back [DONE] for callers that still have status frames to send', async () => {
+    const res = fakeRes();
+    const result = await relayUpstreamSSE({
+      reader: readerFrom(upstreamFrame({ content: 'Hello' }), 'data: [DONE]\n\n'),
+      res,
+      thinkingEnabled: false,
+      canWrite: () => true,
+      forwardDone: false,
+    });
+
+    expect(result.sawDone).toBe(true);
+    expect(res.written).not.toContain('data: [DONE]\n\n');
+  });
+
   it('reassembles upstream frames split across chunk boundaries', async () => {
     const frame = upstreamFrame({ content: 'split me' });
     const res = fakeRes();
@@ -99,6 +113,40 @@ describe('relayUpstreamSSE', () => {
     expect(result.assistantThinkingText).toBe('Let me think harder');
     expect(res.written).toContain('data: {"thinking":true}\n\n');
     expect(res.written).toContain('data: {"thinking":false}\n\n');
+  });
+
+  it('repeats the thinking frame while reasoning keeps streaming', async () => {
+    let now = 0;
+    const clock = jest.spyOn(Date, 'now').mockImplementation(() => now);
+    try {
+      const reasoning = upstreamFrame({ content: null, reasoning_content: 'hmm' });
+      const step = THINKING_PULSE_MS / 4;
+      // [ms since start, chunk]: reasoning every quarter pulse for two and a half pulses, then the reply.
+      const timeline: Array<[number, string]> = [
+        ...Array.from({ length: 11 }, (_, i): [number, string] => [i * step, reasoning]),
+        [11 * step, upstreamFrame({ content: 'Answer.' })],
+        [11 * step, 'data: [DONE]\n\n'],
+      ];
+      const encoder = new TextEncoder();
+      let i = 0;
+      const reader = new ReadableStream<Uint8Array>({
+        pull(controller) {
+          const next = timeline[i++];
+          if (!next) return controller.close();
+          now = next[0];
+          controller.enqueue(encoder.encode(next[1]));
+        },
+      }).getReader();
+      const res = fakeRes();
+
+      await relayUpstreamSSE({ reader, res, thinkingEnabled: true, canWrite: () => true });
+
+      const pulses = res.written.filter((w: string) => w === 'data: {"thinking":true}\n\n');
+      expect(pulses).toHaveLength(3); // on entering, then after one and two pulse intervals
+      expect(res.contentDeltas).toEqual(['Answer.']);
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it('strips <think> blocks that span multiple deltas', async () => {

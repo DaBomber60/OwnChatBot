@@ -41,6 +41,7 @@ describe('describeChatError', () => {
   it('reports how long we waited', () => {
     expect(describeChatError('UPSTREAM_DOWN', { timeoutSeconds: 20 }).body).toContain('20 seconds');
     expect(describeChatError('UPSTREAM_STALLED', { stallSeconds: 40 }).body).toContain('40 seconds');
+    expect(describeChatError('THINKING_STALLED', { stallSeconds: 40 }).body).toContain('40 seconds');
   });
 
   it('carries raw upstream text in detail, never in the title', () => {
@@ -56,7 +57,7 @@ describe('describeChatError', () => {
 
   it('keeps every message free of emoji and exclamation marks', () => {
     const codes = [
-      'THINKING_ONLY', 'THINKING_TRUNCATED', 'EMPTY_RESPONSE', 'UPSTREAM_DOWN',
+      'THINKING_ONLY', 'THINKING_TRUNCATED', 'THINKING_STALLED', 'EMPTY_RESPONSE', 'UPSTREAM_DOWN',
       'UPSTREAM_STALLED', 'UPSTREAM_UNPARSEABLE', 'STREAM_INTERRUPTED',
       'MAX_TOKENS', 'BAD_API_KEY', 'BAD_MODEL', 'OUT_OF_CREDIT',
       'RATE_LIMITED', 'CONTEXT_TOO_LONG', 'PROVIDER_UNAVAILABLE', 'UPSTREAM_ERROR',
@@ -73,7 +74,7 @@ describe('describeChatError', () => {
 
   it('never leaks an uninterpolated template placeholder', () => {
     const codes = [
-      'THINKING_ONLY', 'THINKING_TRUNCATED', 'EMPTY_RESPONSE', 'UPSTREAM_DOWN',
+      'THINKING_ONLY', 'THINKING_TRUNCATED', 'THINKING_STALLED', 'EMPTY_RESPONSE', 'UPSTREAM_DOWN',
       'UPSTREAM_STALLED', 'UPSTREAM_UNPARSEABLE', 'STREAM_INTERRUPTED',
       'MAX_TOKENS', 'BAD_API_KEY', 'BAD_MODEL', 'OUT_OF_CREDIT',
       'RATE_LIMITED', 'CONTEXT_TOO_LONG', 'PROVIDER_UNAVAILABLE', 'UPSTREAM_ERROR',

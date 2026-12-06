@@ -12,6 +12,7 @@ import type { AIProvider } from '../../types/models';
 export type ChatErrorCode =
   | 'THINKING_ONLY'
   | 'THINKING_TRUNCATED'
+  | 'THINKING_STALLED'
   | 'EMPTY_RESPONSE'
   | 'UPSTREAM_DOWN'
   | 'UPSTREAM_STALLED'
@@ -30,7 +31,7 @@ export interface ChatErrorContext {
   provider?: AIProvider;
   /** Seconds we waited for the first token before giving up. */
   timeoutSeconds?: number;
-  /** Seconds allowed between chunks once the reply had started. */
+  /** Seconds allowed between chunks once the reply (or its reasoning) had started. */
   stallSeconds?: number;
   /** Seconds the provider asked us to wait before trying again. */
   retryAfterSeconds?: number;
@@ -124,6 +125,14 @@ export function describeChatError(code: ChatErrorCode, ctx: ChatErrorContext = {
         ctx.stallSeconds
           ? `Nothing new arrived for ${ctx.stallSeconds} seconds, so the request was cancelled and the half-written reply was thrown away. Retry sending the message, or raise the timeout in Settings.`
           : 'The request was cancelled after a long silence, and the half-written reply was thrown away. Retry sending the message, or raise the timeout in Settings.',
+      );
+
+    case 'THINKING_STALLED':
+      return copy(
+        `${cap(api)} started thinking, then went quiet mid-thought.`,
+        ctx.stallSeconds
+          ? `Nothing new arrived for ${ctx.stallSeconds} seconds, so the request was cancelled before it got to a reply. Retry sending the message, or raise the timeout in Settings.`
+          : 'The request was cancelled after a long silence, before it got to a reply. Retry sending the message, or raise the timeout in Settings.',
       );
 
     case 'UPSTREAM_UNPARSEABLE':

@@ -79,7 +79,7 @@ export default withApiHandler({ parseId: true }, {
     try {
       const validated = validateBody(schemas.variantGenerate, req, res);
       if (!validated) return;
-      const { stream = false, temperature: bodyTemperature } = validated as any;
+      const { stream = false, temperature: bodyTemperature, model: bodyModel } = validated as any;
       
       const message = await prisma.chatMessage.findUnique({
         where: { id: messageId },
@@ -188,6 +188,7 @@ export default withApiHandler({ parseId: true }, {
         messages: prompt.messages,
         stream,
         temperature,
+        model: bodyModel,
       });
 
       // Store the variant request payload in the database for download
@@ -355,6 +356,8 @@ export default withApiHandler({ parseId: true }, {
           thinkingEnabled: isDeepSeekThinking,
           canWrite: canWriteToResponse,
           logLabel: '[Variant]',
+          // The browser hangs up at [DONE], which would look like a Stop before the variant is saved.
+          forwardDone: false,
           onChunk: () => upstream.keepAlive(),
           // The throw below loses `relay`, so grab what streamed before the failure.
           onReadError: (_err, state) => {
@@ -460,6 +463,7 @@ export default withApiHandler({ parseId: true }, {
       
       // Only end response if it's still writable
       if (canWriteToResponse()) {
+        res.write('data: [DONE]\n\n');
         res.end();
       }
   console.log(`[Variant] Variant generation request completed`);

@@ -4,10 +4,18 @@
 //  - buffering partial frames / multi-byte chars across network chunks
 //  - accumulating assistant text
 //  - splitting DeepSeek reasoning (`reasoning_content` and `<think>` tags) out of
-//    the visible text and emitting `{ thinking: bool }` frames instead
+//    the visible text and emitting `{ thinking: bool }` frames instead, repeated
+//    while `reasoning_content` keeps arriving
 //  - forwarding visible deltas as `data: {"content": "..."}` frames
 import type { NextApiResponse } from 'next';
 import { matchPartialTag } from './aiProvider';
+
+/**
+ * How often `{ thinking: true }` is repeated while reasoning streams in. Reasoning sends the
+ * client nothing else, and clients count these frames as activity, so this must stay well under
+ * the shortest client stall timeout (API_FAILURE_TIMEOUT_MIN).
+ */
+export const THINKING_PULSE_MS = 2000;
 
 export interface SSERelayOptions {
   reader: ReadableStreamDefaultReader<Uint8Array>;
@@ -30,6 +38,11 @@ export interface SSERelayOptions {
   onReadError?: (err: unknown, state: SSERelayState) => void | Promise<void>;
   /** Prefix for relay log lines, e.g. `[Stream]`. */
   logLabel?: string;
+  /**
+   * Forward upstream's `[DONE]` to the client (default true). Clients stop reading at `[DONE]`, so
+   * turn this off when status frames must still follow, and write `[DONE]` once they're sent.
+   */
+  forwardDone?: boolean;
 }
 
 export interface SSERelayState {
@@ -64,6 +77,7 @@ export async function relayUpstreamSSE(opts: SSERelayOptions): Promise<SSERelayR
     onFrame, onChunk, onProgress, onReadError,
     progressIntervalMs = 1500,
     logLabel = '[Stream]',
+    forwardDone = true,
   } = opts;
 
   const state: SSERelayState = { assistantText: '', assistantThinkingText: '', frames: [] };
@@ -77,6 +91,7 @@ export async function relayUpstreamSSE(opts: SSERelayOptions): Promise<SSERelayR
   let sseBuffer = '';
   let thinkTagBuffer = '';
   let insideThinkTag = false;
+  let lastThinkingFrameAt = 0;
   const decoder = new TextDecoder();
   let lastProgressTs = Date.now();
 
@@ -95,7 +110,13 @@ export async function relayUpstreamSSE(opts: SSERelayOptions): Promise<SSERelayR
 
   const setThinking = (thinking: boolean) => {
     insideThinkTag = thinking;
+    lastThinkingFrameAt = Date.now();
     write({ thinking });
+  };
+
+  /** Enters thinking, or repeats the frame once THINKING_PULSE_MS has passed so a long think doesn't look stalled. */
+  const keepThinking = () => {
+    if (!insideThinkTag || Date.now() - lastThinkingFrameAt >= THINKING_PULSE_MS) setThinking(true);
   };
 
   /** Split a visible delta from any `<think>` block content. */
@@ -180,7 +201,7 @@ export async function relayUpstreamSSE(opts: SSERelayOptions): Promise<SSERelayR
       if (!payload) continue;
 
       if (payload === '[DONE]') {
-        write('data: [DONE]\n\n');
+        if (forwardDone) write('data: [DONE]\n\n');
         sawDone = true;
         sseBuffer = '';
         break;
@@ -206,7 +227,7 @@ export async function relayUpstreamSSE(opts: SSERelayOptions): Promise<SSERelayR
       // DeepSeek streams reasoning in a separate field rather than <think> tags.
       if (reasoningDelta && thinkingEnabled) {
         state.assistantThinkingText += reasoningDelta;
-        if (!insideThinkTag) setThinking(true);
+        keepThinking();
       }
 
       if (!delta) continue;
