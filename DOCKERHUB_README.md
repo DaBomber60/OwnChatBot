@@ -1,228 +1,140 @@
-# OwnChatBot Docker Image
+# OwnChatBot: self-hosted AI character chat
 
-Self‑hostable AI chat + persona + character management web application.
+Create characters, personas and lorebooks, chat with them using your own AI provider key, and keep every conversation in your own PostgreSQL database.
 
-For feature list and raising bug reports, please head to the GitHub repo.
+![A chat in OwnChatBot](https://raw.githubusercontent.com/DaBomber60/OwnChatBot/main/docs/screenshots/chat.png)
 
-Repository: https://github.com/dabomber60/ownchatbot  
-Image: `dabomber/ownchatbot:latest`
+Source code, screenshots, the full feature list and issues: **https://github.com/DaBomber60/OwnChatBot**
 
----
+## Highlights
 
-## 🚀 Quick Start (Beginner Friendly)
+- Streaming chat with variants (pick a model and temperature per variant), editing, continue and branching
+- Characters and personas, plus an AI character generator with 50+ trait sliders
+- Lorebooks with keyword triggers and priorities, and a view of the lore used in each reply
+- DeepSeek (including thinking mode), OpenAI, OpenRouter or any OpenAI-compatible endpoint
+- Summaries and notes for long chats, ZIP export and import, and importing from JanitorAI
+- Works on desktops, tablets and phones, and installs as a home-screen app
 
-Two containers only: the app + PostgreSQL. Docker Compose handles the network and startup order. In < 1 minute you'll have a running instance at http://localhost:3000.
+## About this image
 
-### Requirements
-- Docker Engine (Linux) OR Docker Desktop (macOS / Windows)
-- `docker compose` plugin (bundled with recent Docker Desktop / Engine)
+- **Tags:** `latest` is the newest release. Version tags such as `3.4.2` let you pin a release.
+- **Platforms:** `linux/amd64` and `linux/arm64`.
+- **On start**, it waits for PostgreSQL, applies database migrations and creates a session secret if you didn't set one, then runs as a non-root user. A health check polls `/api/health`.
+- **Needs PostgreSQL.** The compose file below runs PostgreSQL 16 alongside the app.
 
-No manual DB creation, no schema steps—migrations run automatically on first start.
+## Quick start
 
-### 1. Linux / macOS Quickstart
+You need Docker with the Compose plugin. Run these commands to create a folder, write a `.env` with a random database password, download the compose file and start everything.
 
-Create a fresh directory (recommended) and run the one‑liner below. It:
-1. Generates a secure random Postgres password
-2. Writes a `.env`
-3. Downloads `docker-compose.simple.yml` as `docker-compose.yml`
-4. Starts the stack
-
+**Linux / macOS**
 ```bash
-PW=$(openssl rand -hex 16); \
-printf "POSTGRES_PASSWORD=%s\nCOMPOSE_PROJECT_NAME=ownchatbot\nAPP_IMAGE=dabomber/ownchatbot:latest\n" "$PW" > .env; \
-curl -fsSL https://raw.githubusercontent.com/dabomber60/ownchatbot/main/docker-compose.simple.yml -o docker-compose.yml; \
-docker compose up -d; \
-echo "Open: http://localhost:3000"
-```
-
-Example `.env` produced (your password will differ):
-```
-POSTGRES_PASSWORD=abcdef123456abcdef123456abcdef12
-COMPOSE_PROJECT_NAME=ownchatbot
-APP_IMAGE=dabomber/ownchatbot:latest
-```
-
-Change port (optional) by adding `APP_PORT=4000` to `.env` or prefixing the command: `APP_PORT=4000 docker compose up -d`.
-
-#### Upgrade (Later)
-Keep the same `COMPOSE_PROJECT_NAME` so the existing containers & volumes are reused:
-```bash
-COMPOSE_PROJECT_NAME=ownchatbot docker compose pull && \
-COMPOSE_PROJECT_NAME=ownchatbot docker compose up -d
-```
-
-Re-download + upgrade in one go (if you lost the compose file and did not customize it):
-```bash
-curl -fsSL https://raw.githubusercontent.com/dabomber60/ownchatbot/main/docker-compose.simple.yml -o docker-compose.yml && \
-COMPOSE_PROJECT_NAME=ownchatbot docker compose pull && \
-COMPOSE_PROJECT_NAME=ownchatbot docker compose up -d
-```
-
-### 2. Windows (PowerShell) Quickstart
-
-Run inside an empty or dedicated folder in Windows PowerShell (not CMD). This multi-line variant is clearer:
-```powershell
-$pw = -join ((48..57 + 97..102) | Get-Random -Count 32 | % {[char]$_})
-@"
-POSTGRES_PASSWORD=$pw
-COMPOSE_PROJECT_NAME=ownchatbot
-APP_IMAGE=dabomber/ownchatbot:latest
-"@ | Set-Content .env
-Invoke-WebRequest https://raw.githubusercontent.com/dabomber60/ownchatbot/main/docker-compose.simple.yml -OutFile docker-compose.yml
-docker compose up -d
-Write-Host 'Open: http://localhost:3000'
-```
-
-Single-line (copy/paste):
-```powershell
-$pw = -join ((48..57 + 97..102) | Get-Random -Count 32 | % {[char]$_}); "POSTGRES_PASSWORD=$pw`nCOMPOSE_PROJECT_NAME=ownchatbot`nAPP_IMAGE=dabomber/ownchatbot:latest`n" | Out-File -Encoding utf8 .env; Invoke-WebRequest https://raw.githubusercontent.com/dabomber60/ownchatbot/main/docker-compose.simple.yml -OutFile docker-compose.yml; docker compose up -d; Write-Host 'Open: http://localhost:3000'
-```
-
-Example `.env` produced:
-```
-POSTGRES_PASSWORD=abcdef123456abcdef123456abcdef12
-COMPOSE_PROJECT_NAME=ownchatbot
-APP_IMAGE=dabomber/ownchatbot:latest
-```
-
-Change port: add `APP_PORT=4000` as a line in `.env` (or `$Env:APP_PORT=4000; docker compose up -d`).
-
-#### Upgrade (Later)
-```powershell
-$Env:COMPOSE_PROJECT_NAME='ownchatbot'; docker compose pull; docker compose up -d
-```
-
-Re-download + upgrade (if compose file was removed & unmodified originally):
-```powershell
-Invoke-WebRequest https://raw.githubusercontent.com/dabomber60/ownchatbot/main/docker-compose.simple.yml -OutFile docker-compose.yml
-$Env:COMPOSE_PROJECT_NAME='ownchatbot'
-docker compose pull
+mkdir ownchatbot && cd ownchatbot
+printf "POSTGRES_PASSWORD=%s\nCOMPOSE_PROJECT_NAME=ownchatbot\n" "$(openssl rand -hex 16)" > .env
+curl -fsSL https://raw.githubusercontent.com/DaBomber60/OwnChatBot/main/docker-compose.simple.yml -o docker-compose.yml
 docker compose up -d
 ```
 
-### 3. Optional Quickstart Scripts (Alternative)
-If you cloned the repo or downloaded a Release asset, you can run:
-```
-./quickstart.sh   (Linux/macOS)
-./quickstart.ps1  (Windows PowerShell)
-quickstart.bat    (Windows CMD)
-```
-They create `.env`, start containers, and poll `/api/health` until ready.
-
----
-
-## ⚙️ Environment Variables
-Place in `.env` or export before `docker compose up`.
-
-| Name | Description | Default / Behavior |
-|------|-------------|--------------------|
-| POSTGRES_DB | Database name | ownchatbot |
-| POSTGRES_USER | DB user | ownchatbot |
-| POSTGRES_PASSWORD | DB password | Required (one-liners auto-generate) |
-| APP_PORT | Host port to expose app | 3000 |
-| APP_IMAGE | Image to deploy | dabomber/ownchatbot:latest |
-| JWT_SECRET | Optional static JWT secret | Auto-generated & stored in volume if unset |
-| TZ | Timezone (backup stack variant only) | UTC |
-
-Notes:
-- `JWT_SECRET` is persisted inside the `ownchatbot_app_data` volume if you don't set it. For multi-replica / load-balanced setups, set it explicitly.
-- To run multiple independent instances on the same host, use different folders and change `COMPOSE_PROJECT_NAME` + (optionally) `APP_PORT`.
-
----
-
-## 💾 Data Persistence
-Named volumes (auto-created):
-- `ownchatbot_pg_data` – PostgreSQL data
-- `ownchatbot_app_data` – App data (generated JWT secret, future artifacts)
-
-Remove with caution (destroys ALL data):
-```bash
-docker compose down --volumes
+**Windows (PowerShell)**
+```powershell
+mkdir ownchatbot; cd ownchatbot
+$pw = -join (1..32 | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })
+"POSTGRES_PASSWORD=$pw`nCOMPOSE_PROJECT_NAME=ownchatbot" | Set-Content .env
+Invoke-WebRequest https://raw.githubusercontent.com/DaBomber60/OwnChatBot/main/docker-compose.simple.yml -OutFile docker-compose.yml
+docker compose up -d
 ```
 
----
+Open http://localhost:3000, create your password, then add your AI provider's API key in **Settings**.
 
-## ⬆️ Upgrading (Detailed)
-1. Keep the same `COMPOSE_PROJECT_NAME` (already in your `.env`).
-2. Pull the latest image(s)
-3. Recreate containers (volumes reused; migrations auto-run)
+## Configuration
 
-Generic commands (works cross-platform when `.env` already present):
+Set these in the `.env` file next to `docker-compose.yml`, then run `docker compose up -d` to apply changes.
+
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `POSTGRES_PASSWORD` | `ownchatbot_secure_password` | Use a random value (the quick start does). It only takes effect when the database is first created. |
+| `POSTGRES_USER`, `POSTGRES_DB` | `ownchatbot` | Database user and name. |
+| `APP_PORT` | `3000` | Port on your machine. |
+| `APP_IMAGE` | `dabomber/ownchatbot:latest` | Pin a release, for example `dabomber/ownchatbot:3.4.2`. |
+| `JWT_SECRET` | Generated | Signs login sessions. Leave it empty to have one generated and kept in the app volume. Set it yourself if you run more than one replica. |
+| `COMPOSE_PROJECT_NAME` | Folder name | Keep it the same (the quick start uses `ownchatbot`) so updates reuse your containers. |
+
+AI provider keys, models and everything else are set on the app's **Settings** page.
+
+## Updating
+
+In the folder with your `.env` and `docker-compose.yml`:
+
 ```bash
 docker compose pull
 docker compose up -d
 ```
 
-If you manually override the project name at the CLI, be consistent every time or you'll hit a container name conflict (`container_name: ownchatbot`).
+Your data is kept and database migrations run automatically.
 
----
+## Backups
 
-## 🔄 Changing Port
-Add to `.env`:
-```
-APP_PORT=4000
-```
-Then:
+The easiest backup is built in: **Settings → Database Management → Export Database** downloads a ZIP of your characters, personas, chats, lorebooks, pictures and settings. **Import** loads it into any instance.
+
+For a full PostgreSQL dump:
+
 ```bash
-docker compose up -d
+docker compose exec postgres pg_dump -U ownchatbot -Fc -f /tmp/ownchatbot.dump ownchatbot
+docker compose cp postgres:/tmp/ownchatbot.dump ./ownchatbot.dump
 ```
-Visit: http://localhost:4000
 
-One-off (Linux/macOS):
+To restore a dump (this replaces the current data):
+
 ```bash
-APP_PORT=4000 docker compose up -d
+docker compose stop app
+docker compose cp ./ownchatbot.dump postgres:/tmp/ownchatbot.dump
+docker compose exec postgres pg_restore -U ownchatbot -d ownchatbot --clean --if-exists /tmp/ownchatbot.dump
+docker compose start app
 ```
 
-PowerShell one-off:
-```powershell
-$Env:APP_PORT=4000; docker compose up -d
-```
+If you changed `POSTGRES_USER` or `POSTGRES_DB`, use your values in place of `ownchatbot`.
 
----
+## Forgot your password?
 
-## 🧰 Backups
-Minimal stack (simple compose file): manual dump example:
+Remove the stored password, then open OwnChatBot to choose a new one. This command works in bash and PowerShell, and doesn't touch your characters or chats.
+
 ```bash
-docker compose exec postgres pg_dump -U ownchatbot ownchatbot > backup.sql
+docker compose exec app node -e 'const{PrismaClient}=require(`@prisma/client`);const p=new PrismaClient();p.setting.deleteMany({where:{key:{in:[`authPassword`,`authPasswordVersion`]}}}).then(()=>console.log(`Password removed. Open OwnChatBot to set a new one.`)).finally(()=>p.$disconnect())'
 ```
 
-Full stack (`docker-compose.yml` in repo, not the *simple* one) includes a scheduled backup sidecar writing into a volume (see repository docs for schedule specifics).
+To make sure every other device is signed out as well, rotate the session secret as described below.
 
-Restore example (basic):
+## Signing out every device
+
+When `JWT_SECRET` is empty, the generated secret is kept in the app volume. Delete it and restart to create a new one, which signs everyone out:
+
 ```bash
-docker compose exec -T postgres psql -U ownchatbot -d ownchatbot < backup.sql
+docker compose exec app rm /app/data/jwt-secret
+docker compose restart app
 ```
 
----
+If you set `JWT_SECRET` yourself, change it in `.env` and run `docker compose up -d` instead.
 
-## 🔐 Resetting / Rotating Auth
-- Delete the `ownchatbot_app_data` volume to force regeneration of the JWT secret (logs everyone out)
-- OR set `JWT_SECRET` explicitly in `.env` for predictable multi-instance auth
+## Data and volumes
 
-Rotate secret (explicit method):
-1. Add a new `JWT_SECRET` to `.env`
-2. `docker compose up -d` (users must re-authenticate)
+| Volume | Contents |
+| --- | --- |
+| `ownchatbot_pg_data` | The PostgreSQL database |
+| `ownchatbot_app_data` | The generated session secret |
 
----
+`docker compose down` keeps your data. `docker compose down --volumes` deletes it permanently.
 
-## 🛠️ Troubleshooting
-| Symptom | Action |
-|---------|--------|
-| App not healthy | `docker compose logs app` |
-| DB auth errors | Ensure password in `.env` matches the already-created Postgres volume | 
-| Port already in use | Change `APP_PORT` | 
-| Want a clean slate | `docker compose down --volumes` (DATA LOSS) |
-| Need new JWT secret | Remove `ownchatbot_app_data` or set `JWT_SECRET` |
+The volume names are fixed, so a second copy of the compose file on the same machine would share them. To run more than one instance, give each copy its own volume names and `APP_PORT`.
 
-Tip: Use `docker compose ps` to see container states quickly.
+## Troubleshooting
 
----
+| Problem | What to try |
+| --- | --- |
+| The page doesn't load | Check `docker compose ps` and `docker compose logs app`. |
+| Database authentication errors | `POSTGRES_PASSWORD` only applies when the database is first created, so put the original password back in `.env`. |
+| Port already in use | Set `APP_PORT` in `.env`, then run `docker compose up -d`. |
+| Can't log in | See "Forgot your password?" above. |
+| Want a completely fresh start | Run `docker compose down --volumes` (this deletes all data). |
 
-## 🧪 Manual docker run (Not Recommended)
-You would need to: create a network, run Postgres with env vars & volume, then run the app container with linked env + network + port map. Compose already encodes all this—use it unless you have a hard constraint.
+## License
 
----
-
-## 📄 License
-GPL-3.0 license
-
+GPL-3.0. Source code: https://github.com/DaBomber60/OwnChatBot

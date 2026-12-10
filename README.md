@@ -1,407 +1,166 @@
 # OwnChatBot
 
-A self‑hostable Next.js application for creating richly defined AI characters and running long‑form, persona‑driven chat sessions. It focuses on local control of data (PostgreSQL), high‑quality conversation management (variants, editing, summaries, notes), and operational tooling (import/export, request logs, rate limiting, truncation safeguards).
+A self-hosted web app for long-form chats with AI characters. Build characters, personas and lorebooks, bring your own API key (DeepSeek, OpenAI, OpenRouter or any OpenAI-compatible endpoint), and keep every conversation in your own PostgreSQL database.
 
-Production / self‑hosting instructions have moved to Docker Hub to keep this README focused on development and contribution:  
-➡️ https://hub.docker.com/r/dabomber/ownchatbot
+[![Docker image](https://img.shields.io/docker/v/dabomber/ownchatbot?sort=semver&label=docker)](https://hub.docker.com/r/dabomber/ownchatbot) [![Docker pulls](https://img.shields.io/docker/pulls/dabomber/ownchatbot)](https://hub.docker.com/r/dabomber/ownchatbot) [![License: GPL-3.0](https://img.shields.io/github/license/DaBomber60/OwnChatBot)](LICENSE)
 
-> Screenshot placeholders are included. Replace each `![screenshot-*]` with a real screenshot image committed to `public/` and update alt text accordingly.
+<p align="center">
+  <img src="docs/screenshots/chat.png" alt="A chat on desktop, with the reply toolbar showing the lore, edit, variant and continue buttons" width="72%">
+  &nbsp;
+  <img src="docs/screenshots/chat-mobile.png" alt="The same chat on a phone" width="22%">
+</p>
 
-## Table of Contents
-1. ✨ Features
-2. 🖼️ Screenshots (Placeholders)
-3. 🚀 Deployment (Self-Hosting)
-4. 🛠️ Development Setup
-5. 📘 Usage Guide
-6. 🏗️ Architecture
-7. 🔧 Environment Variables
-8. 💻 Commands
-9. 💾 Data & Migration
-10. 🐛 Troubleshooting
-11. 🧬 Character Generation Tool
+## ✨ Features
 
----
-## 1. ✨ Features
+### Chat
+- **Streaming replies** with a smooth typewriter reveal, a Stop button, and a live indicator while reasoning models think.
+- **Variants:** generate alternative replies and flip between them. Long-press the variant button to pick a model and temperature for just that variant.
+- **Full control over the story:** edit any message, continue a reply, retry, or delete from any point, and clone a chat to branch it.
+- **Switch the model for all chats** right from the chat menu.
+- **Built for long chats:** private notes, AI summaries you can update incrementally, and a clear warning when a chat outgrows the context budget and older messages start being trimmed.
+- **Helpful errors:** plain-language messages for timeouts, rate limits and bad keys, plus automatic retries when a reasoning model replies with thinking but no text.
 
-### Character & Persona System
-- Rich character definitions: scenario, personality, first message, example dialogue
-- Optional profile/display names for cleaner UI
-- Personas define the "user" speaking style / role (profile text injected into system prompt)
-- Mix & match any persona with any character
+### Characters and personas
+- Characters with a bio, scenario, personality, first message and example dialogue. **Personas** describe who you are in the story, and any persona works with any character.
+- **AI character generator:** describe a concept, pick first or third person, and tune 50+ trait sliders (or leave them on Auto).
+- Organize characters into **groups** with drag and drop, clone them, and bulk-delete characters, personas and chats.
+- **Pictures** for characters and groups: upload and crop your own, or generate one with Cloudflare Workers AI using your own Cloudflare account. Initials are shown until you add one.
 
-### Conversation Management
-- Session cloning (duplicate entire chat with variants, notes, summary)
-- Per‑session Notes (user maintained) and AI Summaries (auto or manual, incremental update supported)
-- Streaming or non‑streaming AI responses
-- Automatic truncation logic + character count limit endpoint (`/api/sessions/:id/check-limit`) to prevent hard API failures
-- Token/character conservation via incremental summary update endpoint
+### Lorebooks
+- World info that joins the conversation only when it's relevant: entries trigger on keywords (whole-word or part-word) or are **always** included.
+- Priorities from Critical to Minor and a per-reply lore budget, with triggered entries staying active for a few replies.
+- A **global lorebook**, default lorebooks for each character, and per-chat selection.
+- **AI keyword suggestions**, and a 📖 badge on replies that shows which entries were used and why.
 
-### Message Controls
-- Variants: generate alternate AI responses, cycle, and commit an active variant
-- Continue: extend an AI message seamlessly
-- Edit: modify any prior message (user or AI) and reflow subsequent conversation
-- Delete: remove a message and everything after it (with variant cleanup)
+### Providers and settings
+- **DeepSeek** (default), **OpenAI**, **OpenRouter**, or any **OpenAI-compatible** endpoint. API keys are entered in the app, not in config files.
+- Model lists for DeepSeek and OpenAI, a connection test, and your remaining DeepSeek balance.
+- **DeepSeek thinking mode** with adjustable reasoning effort and thinking guidance.
+- Adjustable temperature, reply length, context size and timeouts, plus global prompt templates and a custom summary prompt.
 
-### Formatting & Safety
-- Sanitization + lightweight markdown (bold, italics, inline code, divider lines)
-- Redaction utilities (sensitive request log filtering)
-- Body size limiting & basic rate limiting middleware
+### Your data
+- Everything lives in PostgreSQL. **Export** the whole database (including pictures and lorebooks) as a ZIP and **import** it anywhere. Imports add what's new without touching your existing characters or chats, and bringing settings along is optional.
+- **Import from JanitorAI:** bring in a character, your persona and the chat history through OwnChatBot's import endpoint (the Import page walks you through it).
+- Protected by a password, with an HttpOnly session cookie, rate limiting and security headers.
 
-### Data Layer
-- PostgreSQL with Prisma (v6) schema: characters, personas, sessions, messages, message versions, settings, prompts
-- Cascading deletes & version tracking for message variants
-- Import / Export endpoints for complete data portability
+### Looks good everywhere
+- Responsive layouts for phones, tablets, foldables and short landscape screens, and installable to your home screen as an app.
+- Optional **seasonal themes** for Christmas, New Year, Lunar New Year, Valentine's Day, Easter and Halloween, which respect reduced-motion settings.
 
-### Settings & Configuration
-- Temperature, streaming toggle, summary prompt, custom global prompts
-- Stored AI API Key in DB (supports DeepSeek, OpenAI, OpenRouter, or custom OpenAI-compatible endpoint)
-- JWT session auth with password setup wizard & change password flow
+## 🖼️ Screenshots
 
-### Developer / Ops Tooling
-- Request log capture & per‑request download (debug mode)
-- Character count preflight (`check-limit`) to prompt user to summarize
-- Docker & deployment script (`deploy.sh`) with nginx profile option
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/home.png" alt="Home dashboard with recent chats"><br><sub><b>Home:</b> recent chats and shortcuts</sub></td>
+    <td width="50%"><img src="docs/screenshots/lorebook.png" alt="Lorebook with always-on and keyword-triggered entries"><br><sub><b>Lorebooks:</b> always-on and keyword entries with priorities</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/character-generator.png" alt="AI character generator with trait sliders"><br><sub><b>Character generator:</b> a concept plus tunable traits</sub></td>
+    <td><img src="docs/screenshots/settings.png" alt="Provider, reasoning and generation settings"><br><sub><b>Settings:</b> provider, model and reasoning options</sub></td>
+  </tr>
+</table>
 
-### UI / UX
-- Responsive Next.js + TailwindCSS layout
-- Inline action toolbars on hover; clean reading layout
-- Clear loading / saving states for summary, notes, variants generation
-- (Planned / optional) drag & drop ordering (dnd‑kit) — update docs if expanded
+<sub>Screenshots use placeholder names and lorem ipsum text.</sub>
 
----
-## 2. 🖼️ Screenshots (Coming Soon!)
+## 🚀 Quick start
 
-| Section | Placeholder |
-|--------|-------------|
-| Dashboard / Session List | ![screenshot-dashboard](public/PLACEHOLDER-dashboard.png) |
-| Character Editor | ![screenshot-character-editor](public/PLACEHOLDER-character-editor.png) |
-| Persona Manager | ![screenshot-personas](public/PLACEHOLDER-personas.png) |
-| Chat View (Streaming) | ![screenshot-chat-stream](public/PLACEHOLDER-chat-stream.png) |
-| Variants Panel | ![screenshot-variants](public/PLACEHOLDER-variants.png) |
-| Notes & Summary Modals | ![screenshot-notes-summary](public/PLACEHOLDER-notes-summary.png) |
+You need Docker with the Compose plugin. These commands create a folder, write a `.env` with a random database password, download the compose file and start OwnChatBot with PostgreSQL.
 
----
-## 3. 🚀 Deployment (Self-Hosting)
-
-All production / self‑hosting instructions, one‑liners, upgrade notes, environment variable explanations for container deployment, and backup guidance have moved to Docker Hub to keep this repository README focused on development and contribution.
-
-👉 Docker Hub page: https://hub.docker.com/r/dabomber/ownchatbot
-
-That page includes:
-- Minimal two‑container (app + Postgres) quickstart
-- Linux/macOS & Windows PowerShell one‑liners (with automatic password generation)
-- Upgrade & re-download commands
-- Environment variable reference
-- Data persistence & backup info
-- Troubleshooting table
-
-If you notice something missing there, open an issue or PR here.
-
----
-## 4. 🛠️ Development Setup
-
+**Linux / macOS**
 ```bash
-git clone <REPO_URL>
-cd ownchatbot
-npm install
-
-# Copy & edit environment
-envExample=.env.example
-envLocal=.env.local
-cp "$envExample" "$envLocal"
-
-# Start local Postgres (Docker)
-npm run db:setup
-
-# Apply migrations (baseline + future changes)
-npx prisma migrate dev
-
-npm run dev
+mkdir ownchatbot && cd ownchatbot
+printf "POSTGRES_PASSWORD=%s\nCOMPOSE_PROJECT_NAME=ownchatbot\n" "$(openssl rand -hex 16)" > .env
+curl -fsSL https://raw.githubusercontent.com/DaBomber60/OwnChatBot/main/docker-compose.simple.yml -o docker-compose.yml
+docker compose up -d
 ```
-Open http://localhost:3000
 
-Windows PowerShell equivalent (illustrative):
+**Windows (PowerShell)**
 ```powershell
-git clone <REPO_URL> ownchatbot
-cd ownchatbot
+mkdir ownchatbot; cd ownchatbot
+$pw = -join (1..32 | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })
+"POSTGRES_PASSWORD=$pw`nCOMPOSE_PROJECT_NAME=ownchatbot" | Set-Content .env
+Invoke-WebRequest https://raw.githubusercontent.com/DaBomber60/OwnChatBot/main/docker-compose.simple.yml -OutFile docker-compose.yml
+docker compose up -d
+```
+
+Then open http://localhost:3000 and:
+1. Create the password that protects your instance.
+2. Open **Settings**, choose your AI provider and paste your API key.
+3. Create a persona and a character (or generate one), then start chatting.
+
+To update, run these in the same folder (your data is kept):
+```bash
+docker compose pull
+docker compose up -d
+```
+
+The [Docker Hub page](https://hub.docker.com/r/dabomber/ownchatbot) covers changing the port, pinning a version, backups and password resets.
+
+## 🛠️ Development
+
+Requirements: Node.js 20.9 or newer, and Docker for the development database.
+
+```bash
+git clone https://github.com/DaBomber60/OwnChatBot.git
+cd OwnChatBot
 npm install
-Copy-Item .env.example .env.local
-npm run db:setup
-npx prisma migrate dev
-npm run dev
+cp .env.example .env
 ```
 
----
-## 5. 📘 Usage Guide
+In `.env`, set `JWT_SECRET` to a long random string (for example, the output of `openssl rand -hex 32`). The default `DATABASE_URL` already matches the bundled Postgres service.
 
-### Initial Setup
-1. Open the app → Setup Wizard (define master password)
-2. Add your AI provider API key in Settings (stored in DB, not env)
-3. Adjust temperature / streaming / summary prompt as desired
+Postgres isn't published to your machine by default, so create a `docker-compose.override.yml` (it's git-ignored) that exposes it on localhost:
 
-### Creating a Character
-1. Characters → New
-2. Fill: Name, (optional) Display Name, Scenario, Personality, First Message, Example Dialogue
-3. Save → Start a session
-
-### Creating Personas
-1. Personas → New
-2. Provide Name + Profile style (how the "user" speaks)
-3. Reuse personas across characters to compare tone differences
-
-### Starting & Managing Sessions
-- Start from Character or Sessions list
-- Add user messages; AI responds (streaming if enabled)
-- Notes modal → personal notes (not sent to AI)
-- Summary modal → auto-generate or incremental update summary
-- Menu → model picker switches the model for all chats (same as changing it in Settings)
-- Clone session to branch storylines without losing history
-
-### Working with Variants
-- On an AI message: Generate variant → cycle (left/right)
-- Long-press Generate variant to choose a model and temperature for just that variant
-- Commit chosen variant to finalize
-- Cleanup removes uncommitted variants
-
-### Summaries & Limits
-- Full Generate Summary condenses entire conversation
-- Update Summary appends only new messages since last summary (token efficient)
-- Preflight via `/api/sessions/:id/check-limit` warns when near character cap
-
-### Import / Export
-- Export: JSON archive of all data (characters, personas, sessions, messages, settings)
-- Import: Upload archive (requires import token) to merge / restore
-
-### Request Logs (Debug Mode)
-- Enable debug setting → per-request logs (download payloads)
-- Sensitive fields redacted automatically
-
-### Notes
-- Each session has user-maintained notes, never sent to AI model
-
----
-## 6. 🏗️ Architecture
-
-- Frontend: Next.js 15 (Pages Router) + TypeScript + SWR
-- Backend: Next.js API routes (auth, CRUD, chat, utilities)
-- Database: PostgreSQL (Prisma ORM)
-- Auth: Password (bcrypt) + JWT (HTTP-only cookie) + setup/init flow
-- AI Providers: DeepSeek (default) plus OpenAI (gpt-5-mini default), OpenRouter, or a custom OpenAI-compatible endpoint (stream & non-stream)
-- Build Tooling: TailwindCSS, PostCSS, autoprefixer
-- Deployment: Docker (optional nginx reverse proxy)
-
-### Message Pipeline (High Level)
-1. Build system prompt (persona, character, scenario, example dialogue, optional summary)
-2. Append conversation history (truncate if needed)
-3. Send to selected AI provider endpoint (stream or standard)
-4. Handle variants / continuations via message versions in DB
-
----
-## 7. 🔧 Environment Variables
-Create `.env.local` for development (copied from `.env.example`).
-
-Key variables (development focus):
-- `DATABASE_URL` (PostgreSQL connection string — local dev DB)
-- `JWT_SECRET` (optional in dev; auto-generated in container deployments — see Docker Hub docs for production guidance)
-- `APP_PORT` (default 3000 for local dev server)
-- `TZ` (optional; affects backup scheduling only in container stack)
-
-Deployment‑oriented environment variable details (Postgres service variables, container secret persistence, backup timezone, etc.) are documented on Docker Hub.
-
-AI provider API key is stored only via the in‑app Settings UI (not via env vars). Provider & model can be changed in Settings.
-
----
-## 8. 💻 Commands
-
-### Development / Build
-```bash
-npm run dev
-npm run build
-npm start
-npm run lint
-npm run type-check
-```
-
-### Database / Prisma
-```bash
-npm run db:setup       # Start local Postgres (via lightweight compose file)
-npm run prisma:generate
-npm run prisma:migrate  # Uses migrations (same as npx prisma migrate dev)
-npm run prisma:push     # Push schema w/out migration (use with caution)
-npm run prisma:studio
-npm run db:reset        # CAUTION: drops & recreates data
-```
-
-### GitHub Actions (Container Image CI)
-Add `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repo secrets. The workflow (`.github/workflows/docker-image.yml`) builds multi‑arch images on pushes & tags. For how those images are consumed in deployment, see the Docker Hub README.
-
-### Image Version Injection During Docker Build
-
-The `Dockerfile` accepts a build arg `APP_VERSION`. Early in the build it rewrites the `package.json` `version` field so the running container (and any diagnostics/UI referencing it) reflects the git tag version.
-
-Key points:
-- If the tag starts with a leading `v` (e.g. `v1.6.0`) it is automatically stripped → `1.6.0`.
-- Semver is validated (`major.minor.patch[-prerelease]`). Invalid values fail the build early.
-- Default when not supplied: `0.0.0-untagged`.
-
-PowerShell local build example:
-```powershell
-$tag = git describe --tags --abbrev=0
-docker build --build-arg APP_VERSION=$tag -t yourrepo/ownchatbot:$tag .
-```
-
-GitHub Actions snippet:
-```yaml
-jobs:
-	build:
-		runs-on: ubuntu-latest
-		steps:
-			- uses: actions/checkout@v4
-			- name: Derive tag
-				run: echo "TAG=${GITHUB_REF##*/}" >> $GITHUB_ENV
-			- name: Build image
-				run: docker build --build-arg APP_VERSION=${TAG} -t yourrepo/ownchatbot:${TAG#v} .
-			- name: Push
-				run: |
-					echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
-					docker push yourrepo/ownchatbot:${TAG#v}
-```
-
-docker-compose override example:
 ```yaml
 services:
-	app:
-		build:
-			context: .
-			args:
-				APP_VERSION: v1.6.0
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"
 ```
 
-To confirm inside a running container:
+Then start the database, apply the migrations and run the dev server:
+
 ```bash
-docker exec -it ownchatbot-app node -p "require('./package.json').version"
+docker compose up -d postgres
+npx prisma migrate deploy
+npm run dev
 ```
 
----
-## 9. 💾 Data & Migration
-- Primary persistence: PostgreSQL
-- Schema tracked via Prisma migrations (baseline + future diffs under `prisma/migrations`)
-- Logical export/import: Application endpoints (JSON) for characters, personas, sessions, messages, settings
+The app runs at http://localhost:3000.
 
-For container backup/restore procedures (volumes, `pg_dump`, automated backup sidecar, retention policies) refer to the Docker Hub documentation.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` / `npm start` | Build and serve a production build |
+| `npm test` | Run the Jest unit tests |
+| `npm run lint` / `npm run type-check` | ESLint and TypeScript checks |
+| `npm run prisma:migrate` | Create and apply a migration after changing `prisma/schema.prisma` |
+| `npm run prisma:studio` | Browse the database |
+| `npm run db:reset` | Drop and recreate the development database (deletes all data) |
 
----
-## 10. 🐛 Troubleshooting (Development)
+Built with Next.js 16 (Pages Router), React 19, TypeScript, Prisma 6, PostgreSQL 16 and Tailwind CSS.
 
-Issue: DeepSeek key not recognized
-- Re‑set in Settings UI (provider-specific)
-- Confirm API credits & network reachability
+### Docker images
 
-Issue: Near character limit
-- Generate or update summary; retry message
-- Use `/api/sessions/:id/check-limit` for stats
+To build your own image:
 
-Issue: Prisma client mismatch
 ```bash
-npm run prisma:generate
+docker build --build-arg APP_VERSION=v1.2.3 -t ownchatbot:local .
 ```
 
-Issue: Database reset / migration errors
-```bash
-npm run db:reset
-npm run prisma:migrate
-```
+`APP_VERSION` must be a semver version (a leading `v` is dropped) and is shown on the Settings page. It defaults to `0.0.0-untagged`.
 
-Issue: Port already in use (dev server)
-- Change `APP_PORT` or free the existing process
+The repository's `docker-compose.yml` builds from source and adds a daily database backup service (written to `./backups`) and an optional nginx reverse proxy (`docker compose --profile nginx up -d`). `./deploy.sh` wraps it, generating secrets and waiting until the app is healthy.
 
-Issue: Need container / deployment troubleshooting
-- See Docker Hub page: https://hub.docker.com/r/dabomber/ownchatbot
+Pushing a `vX.Y.Z` tag publishes `linux/amd64` and `linux/arm64` images to Docker Hub and syncs [DOCKERHUB_README.md](DOCKERHUB_README.md) to the Docker Hub description.
 
-Issue: Multi‑instance auth / JWT secret rotation
-- Covered in Docker Hub docs (production scope)
+## 📚 More docs
 
----
+- [Docker Hub page](https://hub.docker.com/r/dabomber/ownchatbot): configuration, updates, backups and password resets
+- [LOREBOOK_DESIGN.md](LOREBOOK_DESIGN.md): how lore entries are triggered and added to prompts
+- [LOREBOOK_DEVELOPER_REFERENCE.md](LOREBOOK_DEVELOPER_REFERENCE.md): the lorebook data model and APIs
+- [SEASONAL_THEMES.md](SEASONAL_THEMES.md): theme dates and how to add a new theme
 
-## 11. 🧬 Character Generation Tool
+## 📄 License
 
-The Character Generation Tool streamlines creating rich character profiles by using a two‑phase, AI‑assisted workflow with tunable style & behavior sliders.
-
-### Overview
-| Phase | What You Do | What Happens |
-|-------|-------------|--------------|
-| Input | Provide a concept description, pick POV (First / Third), optionally tweak sliders | Sends structured prompt to AI; generated fields appear (Scenario, Personality, First Message, Example Dialogue) |
-| Generated | Review / edit the generated text; optionally Show Sliders again and adjust + Regenerate | New generation overwrites those four sections (your manual edits are replaced on regenerate) |
-
-### Key UI Elements
-- AI Generation Setup panel (shown while sliders are visible):
-	- Perspective toggle (First vs Third Person). First person frames the character as the active narrator; third person allows a more external narrative voice.
-	- Show Advanced checkbox reveals additional less‑common sliders.
-	- Concept Description textarea (only editable before the first generation; preserved after hide/show of sliders).  
-- Sliders are grouped: Personality, Scenario, Writing Style, Initial Message.
-	- Core sliders are always visible; advanced sliders default to Auto and are hidden until enabled.
-	- Advanced sliders start in Auto mode (AI chooses their influence value).
-	- Moving a slider automatically unchecks its Auto box.
-	- When dev mode is enabled (see Settings) raw numeric values are shown; otherwise numbers are hidden for a cleaner feel.
-	- Categories collapse only visually; values are always collected if not Auto.
-	- Hover text (help) clarifies Low → High semantics for each dimension.
-
-### Show / Hide Behavior
-- After a successful generation the sliders auto‑hide to focus on the resulting content.
-- A "Show Sliders (Adjust & Regenerate)" button appears; clicking it restores the setup panel and sliders for refinement.
-- Hiding sliders does NOT discard their values; they persist in state until you reset or complete character creation.
-
-### Regeneration Rules
-- Regenerate replaces: Scenario, Personality, First Message, Example Dialogue.
-- Fields you manually edited after the first generation will still be overwritten on regenerate—copy anything you want to keep before regenerating.
-- Bio, Group, and other metadata are never touched by the generation endpoint.
-
-### Slider Data Semantics
-- Range: 0–100 (internally passed as raw integers in the `sliders` object of the request body when not Auto).
-- Auto: Value omitted from payload → model is free to infer.
-- Prompt includes a compact `Parameters:` segment listing only non‑Auto entries (`Trait: value; Trait2: value; ...`).
-
-### Perspective Handling
-- The system prompt includes distinct guidance depending on First vs Third Person.
-- First Person adds instructions to embed limited third‑person context between asterisks when useful.
-- Placeholder `{{user}}` is always specified for downstream conversation alignment.
-
-### Backend Mechanics
-- Endpoint: `POST /api/characters/generate`
-- Body shape (simplified):
-	```
-	{
-		"name": "String",
-		"profileName": "Optional String",
-		"description": "Concept text",
-		"sliders": { "TraitKey": 0-100, ... },
-		"perspective": "first" | "third"
-	}
-	```
-- Temperature & max tokens are applied from persisted Settings (DB) each call; temperature is normalized per provider.
-- Token limit field name is provider‑aware via `tokenFieldFor`.
-- The model is instructed to return strict JSON; fallback parsing attempts extract a JSON object if extra prose slips in.
-
-### Dev Mode Extras
-- Enable in Settings to display numeric slider values (debugging / reproducibility).
-- Could be extended (future ideas): copyable seed prompt, export slider preset, diff last vs current slider set.
-
-### Resetting / Starting Over
-- Cancel button resets generation state and clears draft fields.
-- To entirely change concept after first generation: Hide Sliders → (optionally) Cancel & restart, or implement a future enhancement to re‑enable the concept description for later edits.
-
-### Best Practices
-1. Start with a concise but information‑rich description (themes, relationships, conflicts, atmosphere).
-2. Leave most advanced sliders on Auto initially—only pin values you care strongly about.
-3. If output feels unfocused, narrow Scenario/Personality scope or raise Stability / Consistency sliders (if present in future enhancements).
-4. Regenerate only after making targeted slider adjustments to reduce randomness churn.
-5. Use dev mode to record numeric settings for reproducible character styles.
-
-### Planned / Potential Enhancements (Not Yet Implemented)
-- Preset system to save / load slider configurations.
-- Tooltip or transient numeric overlay when adjusting sliders in non‑dev mode.
-- Compression of long slider lists into collapsible accordions.
-- Selective partial regeneration (e.g., only First Message).
-
----
-
+[GPL-3.0](LICENSE)
