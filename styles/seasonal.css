@@ -235,7 +235,7 @@ body.has-seasonal-backdrop {
   }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 959px) {
   /* The chat box fills the screen here, so the moving layers play inside it instead of behind the page,
      keeping them out of the header and the gaps around it. Message bubbles and the composer stay solid,
      so they only show between messages. */
@@ -251,7 +251,10 @@ body.has-seasonal-backdrop {
   .chat-container-fullscreen > .fireworks {
     opacity: 0.7;
   }
+}
 
+/* Follows the compact chat layout, where editing hides the header */
+@media (max-width: 959px), (max-height: 680px) {
   /* Editing reclaims every pixel above the keyboard; don't cover the top of the edit box. */
   .chat-page.editing-compact .seasonal-cap,
   .chat-page.editing-compact .seasonal-corners {

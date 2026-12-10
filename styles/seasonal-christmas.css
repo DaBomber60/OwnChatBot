@@ -335,7 +335,7 @@
   }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 959px) {
   /* Tucks the top of the snow under the chat box's edge, so no sliver of scrolled text shows above it. */
   .chat-container-fullscreen > .seasonal-cap--christmas {
     top: -3px;

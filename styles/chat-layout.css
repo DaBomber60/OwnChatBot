@@ -1,12 +1,12 @@
 /* Add bottom buffer on wider screens for better spacing (short ones can't spare it) */
-@media (min-width: 800px) and (min-height: 641px) {
+@media (min-width: 960px) and (min-height: 681px) {
   .chat-container-fullscreen {
     bottom: var(--space-4);
   }
 }
 
-/* Mobile-first restructuring: below 800px use the full width */
-@media (max-width: 800px) {
+/* Mobile-first restructuring: below 960px (phones, and a foldable held open landscape) use the full width */
+@media (max-width: 959px) {
   .chat-container-fullscreen {
     position: absolute; /* allow internal scroll container to resize with keyboard */
     max-width: none;
@@ -25,18 +25,18 @@
   }
 }
 
-/* Compact layouts (narrow, or short like a foldable held landscape): tighter composer.
+/* Compact layouts (narrow, or short): tighter composer.
    Must stay before the standalone rule below, whose bottom padding takes precedence. */
-@media (max-width: 800px), (max-height: 640px) {
+@media (max-width: 959px), (max-height: 680px) {
   .chat-input-container {
     padding-top: var(--space-2);
     padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
   }
 }
 
-/* Short screens wider than a phone (a foldable held open landscape) stand on the same footing as
-   phones in portrait: an absolutely positioned chat box in a page that can't scroll */
-@media (max-height: 640px) {
+/* Short screens wider than that (e.g. a short laptop window) stand on the same footing as
+   mobile: an absolutely positioned chat box in a page that can't scroll */
+@media (max-height: 680px) {
   body.chat-page-active {
     overflow: hidden;
   }
@@ -47,7 +47,7 @@
 }
 
 /* PWA standalone mode: accentuate bottom curvature & respect safe area for home indicator */
-@media (max-width: 800px) and (display-mode: standalone) {
+@media (max-width: 959px) and (display-mode: standalone) {
   .chat-container-fullscreen {
     /* Use dynamic variable set via JS to approximate hardware corner curvature */
     border-bottom-left-radius: var(--chat-bottom-radius, 28px);
@@ -62,7 +62,7 @@
 }
 
 /* Mobile viewport fixes for virtual keyboard handling - ONLY for chat pages */
-@media (max-width: 800px) {
+@media (max-width: 959px) {
   body.chat-page-active,
   body.chat-page-active html {
     height: 100%;
@@ -73,6 +73,7 @@
   }
 
   .container-narrow {
+    max-width: none; /* header spans the full width, like the chat box below it */
     padding-top: 0; /* Remove top padding on mobile */
     padding-bottom: 0; /* Remove bottom padding on mobile */
   }
@@ -92,8 +93,8 @@
   }
 }
 
-/* Compact layouts (narrow, or short like a foldable held landscape) */
-@media (max-width: 800px), (max-height: 640px) {
+/* Compact layouts (narrow, or short) */
+@media (max-width: 959px), (max-height: 680px) {
   /* The header is the first thing on screen here, so the page gutter is wasted height */
   body.chat-page-active .container,
   .chat-page {

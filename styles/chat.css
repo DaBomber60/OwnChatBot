@@ -3,7 +3,7 @@
   position: fixed;
   /* Dynamic top value set via inline style - default fallback removed */
   /* Centred with auto margins, not translateX(-50%): iOS mishandles fixed, transformed boxes,
-     and wide touchscreens (a foldable held open landscape) get this layout */
+     and wide touchscreens such as tablets get this layout */
   left: 0;
   right: 0;
   margin: 0 auto;

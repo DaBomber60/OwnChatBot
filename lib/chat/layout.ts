@@ -22,10 +22,11 @@ export const HEADER_GAP_PX = 32;
 /** Compact layouts can't spare 32px of empty gutter. */
 export const HEADER_GAP_COMPACT_PX = 8;
 /**
- * Narrow screens, and short ones such as a foldable held landscape, get the compact chat layout.
- * Mirrors the matching @media queries in styles/chat-layout.css and styles/chat-header.css.
+ * Narrow screens (below 960px, which takes in a foldable held open landscape) and short ones
+ * get the compact chat layout.
+ * Mirrors the matching @media queries in styles/chat-layout.css, chat-header.css and seasonal.css.
  */
-export const COMPACT_LAYOUT_QUERY = '(max-width: 800px), (max-height: 640px)';
+export const COMPACT_LAYOUT_QUERY = '(max-width: 959px), (max-height: 680px)';
 /** Pre-measurement estimate: 80px header + HEADER_GAP_PX. */
 export const INITIAL_HEADER_HEIGHT = 112;
 

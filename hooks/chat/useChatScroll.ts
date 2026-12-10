@@ -197,15 +197,17 @@ export function useChatScroll({
   }, [containerRef, messages.length, setScrollTop]);
 
   // --- Stay at the latest message when the list's viewport resizes ---
-  // e.g. the composer growing with a draft, or a rotation/unfold. Without this the newest
-  // lines slide out of view under the composer while you type.
+  // e.g. the composer growing with a draft, or a rotation/fold, where a width change alone reflows
+  // every message. Without this the newest lines slide out of view.
   const hasMessages = messages.length > 0; // the list only mounts once the session has loaded
   useEffect(() => {
     const el = containerRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
+    let lastWidth = el.clientWidth;
     let lastHeight = el.clientHeight;
     const observer = new ResizeObserver(() => {
-      if (el.clientHeight === lastHeight) return;
+      if (el.clientWidth === lastWidth && el.clientHeight === lastHeight) return;
+      lastWidth = el.clientWidth;
       lastHeight = el.clientHeight;
       if (!userPinnedBottomRef.current || editingMessageIndexRef.current !== null) return;
       if (smoothScrollRafRef.current !== null) return; // a glide re-reads its target every frame

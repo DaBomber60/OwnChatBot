@@ -246,14 +246,14 @@
 }
 
 /* Responsive title behavior - smooth scaling */
-@media (max-width: 800px), (max-height: 640px) {
+@media (max-width: 959px), (max-height: 680px) {
   .chat-title {
     font-size: var(--font-size-lg); /* Much smaller - down from 2xl to lg */
     line-height: 1.1; /* Tighter line height */
   }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 959px) {
   .persona-name,
   .character-name {
     max-width: 180px;

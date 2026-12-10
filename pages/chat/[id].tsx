@@ -385,17 +385,25 @@ export default function ChatSessionPage() {
   useEffect(() => {
     const el = containerRef.current; if (!el) return;
     const markReader = () => { readerScrolledRef.current = true; };
+    // A rotation, fold or unfold reflows every message, and the browser can then move the list
+    // without any input (iOS does after a fold). If the reader was at the latest message, treat the
+    // new layout like a fresh load, so those moves are undone until they next touch the list.
+    const onResize = () => {
+      if (userPinnedBottomRef.current && editingMessageIndex === null) readerScrolledRef.current = false;
+    };
     el.addEventListener('touchstart', markReader, { passive: true });
     el.addEventListener('wheel', markReader, { passive: true });
     el.addEventListener('pointerdown', markReader);
     window.addEventListener('keydown', markReader); // keys can scroll it too, e.g. find-in-page
+    window.addEventListener('resize', onResize);
     return () => {
       el.removeEventListener('touchstart', markReader);
       el.removeEventListener('wheel', markReader);
       el.removeEventListener('pointerdown', markReader);
       window.removeEventListener('keydown', markReader);
+      window.removeEventListener('resize', onResize);
     };
-  }, [hasSession]);
+  }, [hasSession, editingMessageIndex, userPinnedBottomRef]);
 
   // Function to stop streaming (both chat and variant generation)
   const stopStreaming = useCallback(() => {
