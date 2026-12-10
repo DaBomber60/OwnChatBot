@@ -37,8 +37,10 @@
 /* Short screens wider than that (e.g. a short laptop window) stand on the same footing as
    mobile: an absolutely positioned chat box in a page that can't scroll */
 @media (max-height: 680px) {
+  html:has(body.chat-page-active),
   body.chat-page-active {
     overflow: hidden;
+    overscroll-behavior: none;
   }
 
   .chat-container-fullscreen {
@@ -49,7 +51,7 @@
 /* PWA standalone mode: accentuate bottom curvature & respect safe area for home indicator */
 @media (max-width: 959px) and (display-mode: standalone) {
   .chat-container-fullscreen {
-    /* Use dynamic variable set via JS to approximate hardware corner curvature */
+    /* Approximates the hardware's corner curve; set per device below */
     border-bottom-left-radius: var(--chat-bottom-radius, 28px);
     border-bottom-right-radius: var(--chat-bottom-radius, 28px);
     overflow: hidden; /* ensure background respects radius */
@@ -61,12 +63,27 @@
   }
 }
 
+/* The iPhone Duo's open screen has 48pt corners (144px at 3x), so the chat box's follow that curve
+   there. Matched as a big touchscreen in the mobile layout, as in tokens.css. 16px of bottom padding
+   keeps the composer's own corners inside the curve. */
+@media (max-width: 959px) and (display-mode: standalone) and (hover: none) and (pointer: coarse) and (min-width: 600px) and (min-height: 560px) {
+  .chat-container-fullscreen {
+    --chat-bottom-radius: 48px;
+  }
+  .chat-input-container {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 /* Mobile viewport fixes for virtual keyboard handling - ONLY for chat pages */
 @media (max-width: 959px) {
-  body.chat-page-active,
-  body.chat-page-active html {
+  /* The page itself never scrolls or rubber-bands, only the message list does. html needs it too:
+     dragging outside the list (the header, or the Duo's status rail) otherwise moves the whole page. */
+  html:has(body.chat-page-active),
+  body.chat-page-active {
     height: 100%;
     overflow: hidden; /* Prevent page scroll on mobile for chat pages only */
+    overscroll-behavior: none;
   }
   body.chat-page-active {
     background: var(--bg-chat) !important; /* solid to prevent gradient bleed under keyboard */

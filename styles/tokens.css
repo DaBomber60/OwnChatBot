@@ -92,6 +92,22 @@ html, body {
   min-height: 100dvh; /* Use dynamic viewport height for better mobile support */
 }
 
+/* iOS can enlarge text on its own in landscape and in wide blocks of text. 100% keeps the sizes as
+   written; pinch-zoom still works. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Big touchscreens in the mobile layout (a foldable's open screen, a tablet in portrait) show pages at
+   phone size, which reads as oversized on a screen that big. Shrinking the rem base scales text and
+   spacing together, so more fits on screen; text fields keep 16px (below). */
+@media (hover: none) and (pointer: coarse) and (min-width: 600px) and (max-width: 959px) and (min-height: 560px) {
+  html {
+    font-size: 75%;
+  }
+}
+
 /* Text fields never go below 16px at any screen size, since iOS zooms the page in when a field
    with smaller text is focused. !important so no component, utility or inline style can shrink one. */
 input:not([type="button"], [type="checkbox"], [type="color"], [type="file"], [type="image"],
