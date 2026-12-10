@@ -2,8 +2,11 @@
 .chat-container-fullscreen {
   position: fixed;
   /* Dynamic top value set via inline style - default fallback removed */
-  left: 50%;
-  transform: translateX(-50%);
+  /* Centred with auto margins, not translateX(-50%): iOS mishandles fixed, transformed boxes,
+     and wide touchscreens (a foldable held open landscape) get this layout */
+  left: 0;
+  right: 0;
+  margin: 0 auto;
   width: 100%;
   max-width: 800px;
   bottom: 0;

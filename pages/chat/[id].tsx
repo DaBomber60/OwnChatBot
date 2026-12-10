@@ -146,6 +146,8 @@ export default function ChatSessionPage() {
   const hasMoreRef = useRef(false);
   // Scroll offsets captured just before a prepend, consumed by the restore layout effect.
   const pendingRestoreRef = useRef<{ scrollTop: number; scrollHeight: number } | null>(null);
+  // Set by the reader's first touch, wheel, press or key; until then scrolls aren't theirs (see handleScroll)
+  const readerScrolledRef = useRef(false);
   const messagesRef = useRef<ChatMessage[]>([]);
   // Keeps the edited message visually stationary across the edit-mode layout change.
   const editAnchorRef = useRef<{ index: number; offset: number } | null>(null);
@@ -245,6 +247,7 @@ export default function ChatSessionPage() {
     initialHydrationDoneRef.current = false;
     oldestMessageIdRef.current = null;
     pendingRestoreRef.current = null;
+    readerScrolledRef.current = false;
     hasMoreRef.current = false;
     loadingMoreRef.current = false;
   }, [id]);
@@ -356,6 +359,14 @@ export default function ChatSessionPage() {
       if (editingMessageIndex !== null) return;
       // Our own follow/smooth-scroll frames must not be mistaken for the user scrolling away
       if (isProgrammaticScroll()) return;
+      // Before the reader has touched the list, a scroll isn't theirs but the page settling as it
+      // loads (it left the Duo held landscape mid-conversation on every load). Keep the latest
+      // message in view rather than treating it as reaching the top, which would page in older
+      // messages and strand the view where they join.
+      if (!readerScrolledRef.current) {
+        el.scrollTop = el.scrollHeight;
+        return;
+      }
 
       const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
       userPinnedBottomRef.current = distanceFromBottom < BOTTOM_PIN_THRESHOLD_PX;
@@ -369,6 +380,22 @@ export default function ChatSessionPage() {
     handleScroll();
     return () => el.removeEventListener('scroll', handleScroll as any);
   }, [hasSession, loadOlderMessages, editingMessageIndex, setShowScrollToLatest, userPinnedBottomRef, isProgrammaticScroll]);
+
+  // Any scroll the reader makes starts with one of these
+  useEffect(() => {
+    const el = containerRef.current; if (!el) return;
+    const markReader = () => { readerScrolledRef.current = true; };
+    el.addEventListener('touchstart', markReader, { passive: true });
+    el.addEventListener('wheel', markReader, { passive: true });
+    el.addEventListener('pointerdown', markReader);
+    window.addEventListener('keydown', markReader); // keys can scroll it too, e.g. find-in-page
+    return () => {
+      el.removeEventListener('touchstart', markReader);
+      el.removeEventListener('wheel', markReader);
+      el.removeEventListener('pointerdown', markReader);
+      window.removeEventListener('keydown', markReader);
+    };
+  }, [hasSession]);
 
   // Function to stop streaming (both chat and variant generation)
   const stopStreaming = useCallback(() => {

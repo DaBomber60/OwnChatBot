@@ -5,15 +5,11 @@
   }
 }
 
-/* Mobile-first restructuring: below 800px use full width without centering transform to avoid iOS fixed+transform keyboard bugs */
+/* Mobile-first restructuring: below 800px use the full width */
 @media (max-width: 800px) {
   .chat-container-fullscreen {
     position: absolute; /* allow internal scroll container to resize with keyboard */
-    left: 0;
-    right: 0;
-    transform: none;
     max-width: none;
-    width: 100%;
   /* Keep side borders visible while being flush with viewport */
   border-left: 1px solid var(--border-primary);
   border-right: 1px solid var(--border-primary);
@@ -35,6 +31,18 @@
   .chat-input-container {
     padding-top: var(--space-2);
     padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Short screens wider than a phone (a foldable held open landscape) stand on the same footing as
+   phones in portrait: an absolutely positioned chat box in a page that can't scroll */
+@media (max-height: 640px) {
+  body.chat-page-active {
+    overflow: hidden;
+  }
+
+  .chat-container-fullscreen {
+    position: absolute;
   }
 }
 
