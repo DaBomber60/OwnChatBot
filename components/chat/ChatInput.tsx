@@ -30,13 +30,21 @@ export function ChatInput({
   const fitToDraft = useCallback(() => {
     const textarea = textareaRef.current;
     if (!textarea) return;
+    // Measuring drops the textarea to its natural height for a moment. Hold the composer's height
+    // meanwhile: if it shrank, the message list would grow, the browser would clamp a list sitting at
+    // the bottom to that shorter scroll range, and it would be left off the bottom once this regrows.
+    const composer = containerRef.current;
+    if (composer) composer.style.minHeight = `${composer.getBoundingClientRect().height}px`;
     textarea.style.height = 'auto';
     // scrollHeight leaves out the border, which border-box sizing counts in the height
     const border = textarea.offsetHeight - textarea.clientHeight;
     const height = Math.max(CHAT_INPUT_MIN_HEIGHT, Math.min(textarea.scrollHeight + border, CHAT_INPUT_MAX_HEIGHT));
     textarea.style.height = `${height}px`;
-    // The send button follows this up to its full size (.chat-send-button)
-    containerRef.current?.style.setProperty('--chat-input-height', `${height}px`);
+    if (composer) {
+      composer.style.minHeight = '';
+      // The send button follows this up to its full size (.chat-send-button)
+      composer.style.setProperty('--chat-input-height', `${height}px`);
+    }
   }, []);
 
   // Covers typing, clearing after a send and restoring the draft of a stopped reply
