@@ -63,14 +63,16 @@
   }
 }
 
-/* The iPhone Duo's open screen has 48pt corners (144px at 3x), so the chat box's follow that curve
-   there. Matched as a big touchscreen in the mobile layout, as in tokens.css. 16px of bottom padding
-   keeps the composer's own corners inside the curve. */
+/* The iPhone Duo's open screen has 48pt corners (144px at 3x), so the chat box's bottom corners follow
+   that curve there. Matched as a big touchscreen in the mobile layout, as in tokens.css. The composer's
+   padding is in px, not rem, so its own corners stay clear of the curve whatever the text scale. */
 @media (max-width: 959px) and (display-mode: standalone) and (hover: none) and (pointer: coarse) and (min-width: 600px) and (min-height: 560px) {
   .chat-container-fullscreen {
     --chat-bottom-radius: 48px;
   }
   .chat-input-container {
+    padding-right: 16px;
+    padding-left: 16px;
     padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
 }
