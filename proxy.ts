@@ -179,12 +179,13 @@ function attachSecurityHeaders(res: NextResponse, req: NextRequest) {
   const extraOrigin = originOf(process.env.AI_BASE_URL || '');
   const connectSrc = `connect-src 'self' ${knownProviders}${extraOrigin ? ' ' + extraOrigin : ''}`;
 
+  // Google Fonts serves the Inter stylesheet imported by styles/globals.css and the font files it references.
   const csp = [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-    "style-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "img-src 'self' data: blob:",
-    "font-src 'self' data:",
+    "font-src 'self' data: https://fonts.gstatic.com",
     connectSrc,
     "frame-ancestors 'none'",
     "base-uri 'self'",

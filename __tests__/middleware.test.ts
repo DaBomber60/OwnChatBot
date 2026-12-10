@@ -207,6 +207,13 @@ describe('proxy — security headers', () => {
     expect(csp).toContain('api.openai.com');
   });
 
+  it('CSP allows the Google Fonts stylesheet and font files', async () => {
+    const res = await proxy(buildReq('/'));
+    const csp = res.headers.get('Content-Security-Policy') || '';
+    expect(csp).toMatch(/style-src [^;]*https:\/\/fonts\.googleapis\.com/);
+    expect(csp).toMatch(/font-src [^;]*https:\/\/fonts\.gstatic\.com/);
+  });
+
   it('sets Cache-Control on 401 responses', async () => {
     const res = await proxy(buildReq('/api/sessions'));
     expect(res.status).toBe(401);
