@@ -31,13 +31,13 @@ export default withApiHandler({ parseId: true }, {
     const aiCfg = await getAIConfig();
     const truncationLimit = 'error' in aiCfg ? 400000 : aiCfg.truncationLimit;
 
-    // Build system prompt (including summary if present)
+    const userPromptBody = await loadUserPromptBody().catch(() => '');
+
+    // Build system prompt the same way chat requests do, including the summary and global prompt
     let systemContent = buildSystemPrompt(persona, character, {
       summary: session.summary || undefined,
+      userPromptBody: userPromptBody || undefined,
     });
-
-    // Load and append user prompt if configured
-    const userPromptBody = await loadUserPromptBody().catch(() => '');
 
     const lore = await resolveLoreForTurnSafe({
       config: {
