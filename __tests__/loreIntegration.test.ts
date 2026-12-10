@@ -252,6 +252,19 @@ describe('buildConversationPrompt with lore', () => {
     expect(lastUser!.content.startsWith('Ann: And the castle?\n\n<triggered_lore>')).toBe(true);
   });
 
+  it('replaces {{user}} and {{char}} in lore titles and content', () => {
+    const placeholderLore = {
+      constantEntries: [row({ id: 2, title: "{{char}}'s home", content: '{{char}} shares it with {{user}}', constant: true })],
+      triggeredEntries: [row({ id: 6, title: 'Meeting {{user}}', content: '{{user}} first met {{char}} here' })],
+    };
+    const prompt = buildConversationPrompt({ cfg, persona, character, history, lore: placeholderLore });
+    const system = prompt.messages[0]!.content;
+    const lastUser = prompt.messages[prompt.messages.length - 1]!.content;
+    expect(system).toContain("<Bob's home>\nBob shares it with Ann\n</Bob's home>");
+    expect(lastUser).toContain('[Entry: Meeting Ann]\nAnn first met Bob here');
+    expect(system + lastUser).not.toMatch(/\{\{(user|char)\}\}/i);
+  });
+
   it('counts lore toward the truncation limit', () => {
     const withoutLore = buildConversationPrompt({ cfg, persona, character, history });
     const size = withoutLore.messages.reduce((n, m) => n + m.content.length, 0);

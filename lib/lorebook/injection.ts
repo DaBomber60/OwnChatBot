@@ -2,6 +2,20 @@
  * Lore injection: adding entries to system prompt and user messages.
  */
 import type { TriggeredEntry } from './trigger';
+import { replacePlaceholders } from '../systemPrompt';
+
+/** Fill {{user}}/{{char}} placeholders in entry titles and content with the chat's persona and character names. */
+export function fillLorePlaceholders<T extends { title: string; content: string }>(
+  entries: T[],
+  personaName: string,
+  charName: string,
+): T[] {
+  return entries.map(e => ({
+    ...e,
+    title: replacePlaceholders(e.title, personaName, charName),
+    content: replacePlaceholders(e.content, personaName, charName),
+  }));
+}
 
 /**
  * Build the lore section for the system prompt from constant entries.

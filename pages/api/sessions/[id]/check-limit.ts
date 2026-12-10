@@ -2,7 +2,7 @@ import prisma from '../../../../lib/prisma';
 import { notFound } from '../../../../lib/apiErrors';
 import { getTruncationLimit, getAIConfig, DEFAULT_LORE_KEEP_ACTIVE_TURNS, DEFAULT_LORE_LIMIT } from '../../../../lib/aiProvider';
 import { buildSystemPrompt } from '../../../../lib/systemPrompt';
-import { injectConstantLoreIntoSystemPrompt, appendTriggeredLoreToLastUserMessage } from '../../../../lib/lorebook/injection';
+import { injectConstantLoreIntoSystemPrompt, appendTriggeredLoreToLastUserMessage, fillLorePlaceholders } from '../../../../lib/lorebook/injection';
 import { resolveLoreForTurnSafe, latestUserMessageText } from '../../../../lib/lorebook/integration';
 import { normalizeLorebookIds } from '../../../../lib/lorebook/sessionLorebooks';
 import { loadUserPromptBody } from '../../../../lib/aiRequest';
@@ -49,7 +49,7 @@ export default withApiHandler({ parseId: true }, {
       keepActiveTurns: 'error' in aiCfg ? DEFAULT_LORE_KEEP_ACTIVE_TURNS : aiCfg.loreKeepActiveTurns,
       loreLimit: 'error' in aiCfg ? DEFAULT_LORE_LIMIT : aiCfg.loreLimit,
     }, '[check-limit]');
-    systemContent = injectConstantLoreIntoSystemPrompt(systemContent, lore.constantEntries);
+    systemContent = injectConstantLoreIntoSystemPrompt(systemContent, fillLorePlaceholders(lore.constantEntries, persona.name, character.name));
 
     // Format history with persona name prefix for user messages
     const formattedHistory = messages.map((m) => {
@@ -65,7 +65,7 @@ export default withApiHandler({ parseId: true }, {
     // Calculate total character count as it would be sent to API
     const allMessages = [
       { role: 'system', content: systemContent },
-      ...appendTriggeredLoreToLastUserMessage(formattedHistory, lore.triggeredEntries),
+      ...appendTriggeredLoreToLastUserMessage(formattedHistory, fillLorePlaceholders(lore.triggeredEntries, persona.name, character.name)),
     ];
 
     const totalCharacters = allMessages.reduce((sum, msg) => sum + msg.content.length, 0);

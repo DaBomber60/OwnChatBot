@@ -96,6 +96,29 @@ docker compose up -d
 
 The [Docker Hub page](https://hub.docker.com/r/dabomber/ownchatbot) covers changing the port, pinning a version, backups and password resets.
 
+## 🧩 What the AI sees
+
+Every reply is put together fresh from your persona, character, lorebooks, settings and chat history, so most edits take effect from the next reply. This is what each request contains, and for how long:
+
+| Text | Where it's written | When the AI sees it |
+| --- | --- | --- |
+| Persona profile | Personas | Every reply |
+| Character personality, scenario and example dialogue | Characters | Every reply |
+| "Always" lore entries | A lorebook added to the chat | Every reply |
+| Active global prompt | Settings → Prompts | Every reply |
+| Chat summary | Chat menu → Summary | Every reply, once a summary exists |
+| Keyword lore entries | A lorebook added to the chat, or the Global Lorebook | When one of its keywords is in your latest message, then for a few more replies |
+| First message | Characters | Copied in as the opening message of each new chat |
+| Chat history | The chat | As many recent messages as fit the context budget |
+| Thinking guidance | Settings → Reasoning | Every reply while DeepSeek thinking mode is on |
+| Bios, profile names, chat notes, chat descriptions and disabled lore entries | Characters, personas, chats and lorebooks | Never; they're only for you |
+
+- **Order:** the system prompt holds the persona profile, character personality, summary, scenario, example dialogue, "Always" lore and then the global prompt. Keyword lore is attached to your newest message instead, so the system prompt stays the same from reply to reply. Your messages are sent as `Persona name: message`.
+- **Keyword lore:** keywords are matched against your latest message only, not the AI's replies. A triggered entry stays for 5 more replies by default, and mentioning it again restarts the count. Triggered entries share a lore budget (20,000 characters by default): Critical entries are always added, then the rest by priority. Both defaults can be changed in Settings → Lorebooks. "Always" entries don't count toward the budget. Entry titles are sent along with their content, and the Global Lorebook only holds keyword entries.
+- **Long chats:** when a chat outgrows **Max characters in context** (Settings → Generation), the oldest messages are dropped first, starting with the first message, and the AI is told to rely on the summary. Keep the summary up to date in long chats.
+- **Edits:** changes to personas, characters, lorebooks and prompts apply to existing chats from the next reply. The first message is copied when a chat starts, so editing it only affects new chats. A character's default lorebooks are also copied into new chats (with an option to add newly linked ones to existing chats), and after that each chat's lorebooks are managed from its menu.
+- **Placeholders:** `{{char}}` and `{{user}}` are replaced with the character's and persona's names in persona profiles, character fields, lore entries, summaries, the global prompt and thinking guidance.
+
 ## 🛠️ Development
 
 Requirements: Node.js 20.9 or newer, and Docker for the development database.
@@ -157,7 +180,7 @@ Pushing a `vX.Y.Z` tag publishes `linux/amd64` and `linux/arm64` images to Docke
 ## 📚 More docs
 
 - [Docker Hub page](https://hub.docker.com/r/dabomber/ownchatbot): configuration, updates, backups and password resets
-- [LOREBOOK_DESIGN.md](LOREBOOK_DESIGN.md): how lore entries are triggered and added to prompts
+- [LOREBOOK_DESIGN.md](LOREBOOK_DESIGN.md): the original design spec for lorebooks
 - [LOREBOOK_DEVELOPER_REFERENCE.md](LOREBOOK_DEVELOPER_REFERENCE.md): the lorebook data model and APIs
 - [SEASONAL_THEMES.md](SEASONAL_THEMES.md): theme dates and how to add a new theme
 

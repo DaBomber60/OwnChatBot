@@ -16,7 +16,7 @@ import {
 } from './aiProvider';
 import { buildSystemPrompt } from './systemPrompt';
 import { truncateMessagesIfNeeded, injectTruncationNote, type MessageForTruncation } from './messageUtils';
-import { injectConstantLoreIntoSystemPrompt, appendTriggeredLoreToLastUserMessage } from './lorebook/injection';
+import { injectConstantLoreIntoSystemPrompt, appendTriggeredLoreToLastUserMessage, fillLorePlaceholders } from './lorebook/injection';
 import type { TriggeredEntry } from './lorebook/trigger';
 import { persistApiRequest } from './apiLog';
 
@@ -119,18 +119,20 @@ export interface ConversationPrompt {
  */
 export function buildConversationPrompt(opts: ConversationPromptOpts): ConversationPrompt {
   const { cfg, persona, character, history, summary, userPromptBody, lore } = opts;
+  const constantLore = fillLorePlaceholders(lore?.constantEntries ?? [], persona.name, character.name);
+  const triggeredLore = fillLorePlaceholders(lore?.triggeredEntries ?? [], persona.name, character.name);
 
   const systemContent = injectConstantLoreIntoSystemPrompt(
     buildSystemPrompt(persona as any, character as any, {
       summary: summary || undefined,
       userPromptBody: userPromptBody || undefined,
     }),
-    lore?.constantEntries ?? [],
+    constantLore,
   );
 
   const baseMessages: PromptMessage[] = [
     { role: 'system', content: systemContent },
-    ...appendTriggeredLoreToLastUserMessage(formatHistoryForPrompt(history, persona.name), lore?.triggeredEntries ?? []),
+    ...appendTriggeredLoreToLastUserMessage(formatHistoryForPrompt(history, persona.name), triggeredLore),
   ];
 
   const truncationResult = truncateMessagesIfNeeded(baseMessages as MessageForTruncation[], cfg.truncationLimit);
