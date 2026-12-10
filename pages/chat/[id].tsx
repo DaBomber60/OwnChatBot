@@ -174,7 +174,7 @@ export default function ChatSessionPage() {
   const { showSummaryModal, setShowSummaryModal, summaryContent, setSummaryContent, savingSummary, generatingSummary, updatingSummary, saveSummary, generateSummary, updateSummary, canUpdateSummary } = summary;
 
   const scroll = useChatScroll({ containerRef, messages, isStreaming, generatingVariant, editingMessageIndex });
-  const { smoothScrollToBottom, isProgrammaticScroll, stopStreamingFollow, maybeStartStreamingFollow, handleScrollToLatestClick, showScrollToLatest, setShowScrollToLatest, userPinnedBottomRef, skipNextScroll } = scroll;
+  const { smoothScrollToBottom, isProgrammaticScroll, stopStreamingFollow, maybeStartStreamingFollow, handleScrollToLatestPress, handleScrollToLatestClick, showScrollToLatest, setShowScrollToLatest, userPinnedBottomRef, skipNextScroll } = scroll;
   const reveal = useStreamReveal();
 
   const { headerHeight, isWideScreen, isCompactScreen } = useChatViewport({
@@ -2478,7 +2478,8 @@ export default function ChatSessionPage() {
     loading={loading} isStreaming={isStreaming} generatingVariant={generatingVariant}
     isCompactScreen={isCompactScreen} editingMessageIndex={editingMessageIndex}
     showScrollToLatest={showScrollToLatest}
-    onSend={() => handleSend()} onStop={stopStreaming} onScrollToLatest={handleScrollToLatestClick}
+    onSend={() => handleSend()} onStop={stopStreaming}
+    onScrollToLatestPress={handleScrollToLatestPress} onScrollToLatest={handleScrollToLatestClick}
   />
       </div>
 

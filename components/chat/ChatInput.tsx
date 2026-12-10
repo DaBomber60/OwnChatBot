@@ -13,13 +13,15 @@ interface ChatInputProps {
   showScrollToLatest: boolean;
   onSend: () => void;
   onStop: () => void;
+  /** Touch landed on the scroll-to-latest button (fires before the tap completes). */
+  onScrollToLatestPress: () => void;
   onScrollToLatest: () => void;
 }
 
 export function ChatInput({
   input, setInput, loading, isStreaming, generatingVariant,
   isCompactScreen, editingMessageIndex, showScrollToLatest,
-  onSend, onStop, onScrollToLatest,
+  onSend, onStop, onScrollToLatestPress, onScrollToLatest,
 }: ChatInputProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -48,11 +50,24 @@ export function ChatInput({
 
   if (hidden) return null;
 
+  // Touch taps jump on touchend, while the list is still held from touchstart, instead of
+  // waiting for a click that may or may not follow a tap made mid-fling.
+  const handleScrollTouchEnd = (e: React.TouchEvent<HTMLButtonElement>) => {
+    if (e.cancelable) e.preventDefault(); // this was the tap; skip the click that would follow
+    const touch = e.changedTouches[0];
+    const r = e.currentTarget.getBoundingClientRect();
+    if (touch && touch.clientX >= r.left && touch.clientX <= r.right && touch.clientY >= r.top && touch.clientY <= r.bottom) {
+      onScrollToLatest();
+    }
+  };
+
   return (
     <div className="chat-input-container" ref={containerRef}>
       <button
         type="button"
         className={`chat-scroll-btn${!showScrollToLatest ? ' chat-scroll-btn--hidden' : ''}`}
+        onTouchStart={onScrollToLatestPress}
+        onTouchEnd={handleScrollTouchEnd}
         onClick={onScrollToLatest}
         aria-label="Scroll to latest messages"
         title="Scroll to latest"

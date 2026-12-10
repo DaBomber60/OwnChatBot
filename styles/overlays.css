@@ -142,6 +142,8 @@
   color: var(--text-primary);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
   cursor: pointer;
+  /* A tap here is always a tap: no pan or zoom gesture can start on it and cancel the touch */
+  touch-action: none;
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s, background-color 0.2s ease, border-color 0.2s ease;
 }
 .chat-scroll-btn:hover {

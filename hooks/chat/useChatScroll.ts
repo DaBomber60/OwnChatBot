@@ -15,6 +15,8 @@ export interface UseChatScrollReturn {
   stopStreamingFollow: () => void;
   /** Conditionally start streaming follow if pinned and streaming */
   maybeStartStreamingFollow: () => void;
+  /** Touch press on the "jump-to-latest" button: holds the list still (stopping any fling) for the jump */
+  handleScrollToLatestPress: () => void;
   /** Handler for the "jump-to-latest" button */
   handleScrollToLatestClick: () => void;
   /** Eased scroll to the bottom over SMOOTH_SCROLL_MS. Pass true to scroll even when unpinned. */
@@ -247,6 +249,38 @@ export function useChatScroll({
     scrollToBottom();
   }, [messages, scrollToBottom, editingMessageIndex]);
 
+  // --- Holding the list still for the jump-to-latest button (touch) ---
+  // iOS lets an inertial (momentum) scroll carry on over any scrollTop we set, so tapping the
+  // button mid-fling did nothing. Hiding the list's overflow makes WebKit stop the fling, so the
+  // list is held from the moment the button is touched until the glide that follows has finished.
+  const holdCleanupRef = useRef<(() => void) | null>(null);
+
+  const releaseHold = useCallback(() => {
+    if (!holdCleanupRef.current) return;
+    holdCleanupRef.current();
+    holdCleanupRef.current = null;
+  }, []);
+
+  const holdScroll = useCallback(() => {
+    const el = containerRef.current;
+    if (!el || holdCleanupRef.current) return;
+    // With classic scrollbars, hiding the overflow would reflow the text; those devices don't fling
+    if (el.offsetWidth !== el.clientWidth) return;
+    el.style.overflowY = 'hidden';
+    // However the touch ends, let go unless it started a glide (which lets go when it's done).
+    // Checked a frame later, once the button's own touchend handler has had its turn.
+    const onTouchDone = () => requestAnimationFrame(() => {
+      if (smoothScrollRafRef.current === null) releaseHold();
+    });
+    document.addEventListener('touchend', onTouchDone, true);
+    document.addEventListener('touchcancel', onTouchDone, true);
+    holdCleanupRef.current = () => {
+      el.style.overflowY = '';
+      document.removeEventListener('touchend', onTouchDone, true);
+      document.removeEventListener('touchcancel', onTouchDone, true);
+    };
+  }, [containerRef, releaseHold]);
+
   // --- Eased scroll to bottom (used when a non-streamed reply lands) ---
   const smoothScrollToBottom = useCallback((force = false) => {
     const el = containerRef.current;
@@ -263,6 +297,7 @@ export function useChatScroll({
 
     if (reducedMotionRef.current) {
       setScrollTop(el, el.scrollHeight - el.clientHeight);
+      releaseHold();
       return;
     }
 
@@ -270,16 +305,21 @@ export function useChatScroll({
     const startedAt = performance.now();
     const tick = (now: number) => {
       const node = containerRef.current;
-      if (!node) { smoothScrollRafRef.current = null; return; }
+      if (!node) { smoothScrollRafRef.current = null; releaseHold(); return; }
       const t = Math.min(1, (now - startedAt) / SMOOTH_SCROLL_MS);
       const eased = 1 - Math.pow(1 - t, 3);
       // Re-read the target each frame: the message is still settling into layout
       const to = node.scrollHeight - node.clientHeight;
       setScrollTop(node, from + (to - from) * eased);
-      smoothScrollRafRef.current = t < 1 ? requestAnimationFrame(tick) : null;
+      if (t < 1) {
+        smoothScrollRafRef.current = requestAnimationFrame(tick);
+      } else {
+        smoothScrollRafRef.current = null;
+        releaseHold();
+      }
     };
     smoothScrollRafRef.current = requestAnimationFrame(tick);
-  }, [containerRef, setScrollTop]);
+  }, [containerRef, setScrollTop, releaseHold]);
 
   // --- Scroll-to-latest button handler ---
   const handleScrollToLatestClick = useCallback(() => {
@@ -289,13 +329,15 @@ export function useChatScroll({
 
   useEffect(() => () => {
     if (smoothScrollRafRef.current !== null) cancelAnimationFrame(smoothScrollRafRef.current);
-  }, []);
+    releaseHold();
+  }, [releaseHold]);
 
   return {
     smoothScrollToBottom,
     isProgrammaticScroll,
     stopStreamingFollow,
     maybeStartStreamingFollow,
+    handleScrollToLatestPress: holdScroll,
     handleScrollToLatestClick,
     showScrollToLatest,
     setShowScrollToLatest,
