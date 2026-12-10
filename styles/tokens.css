@@ -66,7 +66,7 @@
   /* Component sizing */
   --chat-message-min-width: 220px; /* ensures space for action buttons */
   /* Mirrored in lib/chat/layout.ts — the JS auto-resize clamps to these */
-  --chat-input-min-height: 80px;
+  --chat-input-min-height: 42px; /* one line */
   --chat-input-max-height: 240px;
   --message-edit-min-height: 100px;
   --message-edit-max-height: 500px;

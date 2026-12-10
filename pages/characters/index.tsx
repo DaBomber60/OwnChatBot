@@ -170,7 +170,7 @@ function SortableCharacterCard({
       ref={setNodeRef}
       style={style}
       {...attributes}
-      className={`card ${editingId !== character.id ? 'cursor-pointer' : ''} ${isDragging ? 'shadow-lg z-50' : ''}${selectMode && isSelected ? ' select-item--selected' : ''}`}
+      className={`card character-card ${editingId !== character.id ? 'cursor-pointer' : ''} ${isDragging ? 'shadow-lg z-50' : ''}${selectMode && isSelected ? ' select-item--selected' : ''}`}
       onClick={
         selectMode
           ? () => onToggleSelect?.(character.id)
@@ -179,22 +179,22 @@ function SortableCharacterCard({
             : undefined
       }
     >
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between character-card-head">
         {selectMode && (
           <input
             type="checkbox"
-            className="form-checkbox mt-2"
+            className="form-checkbox mt-2 character-card-check"
             checked={isSelected}
             onChange={() => onToggleSelect?.(character.id)}
             onClick={e => e.stopPropagation()}
             aria-label={`Select ${character.name}`}
           />
         )}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
+        <div className="flex-1 min-w-0 character-card-main">
+          <div className="flex items-center gap-2 character-card-identity">
             {!disableDrag && !selectMode && (
               <div
-                className="cursor-grab hover:cursor-grabbing text-gray-400 hover:text-gray-600"
+                className="cursor-grab hover:cursor-grabbing text-gray-400 hover:text-gray-600 character-card-handle"
                 style={{
                   // Keep original visual size - just like before
                   padding: '4px',
@@ -228,16 +228,16 @@ function SortableCharacterCard({
               size="3rem"
               className="character-card-avatar"
             />
-            <div className="flex-1 min-w-0">
-              <h3 className="text-lg font-semibold text-primary">{character.name}</h3>
+            <div className="flex-1 min-w-0 character-card-text">
+              <h3 className="text-lg font-semibold text-primary character-card-name">{character.name}</h3>
               {character.profileName && (
-                <p className="text-sm text-secondary italic" style={{ marginTop: '-1rem', marginBottom: '-0.25rem' }}>{character.profileName}</p>
+                <p className="text-sm text-secondary italic character-card-profile" style={{ marginTop: '-1rem', marginBottom: '-0.25rem' }}>{character.profileName}</p>
               )}
               {(() => {
                 const preview = getCharacterPreview(character);
                 if (preview) {
                   return (
-                    <div style={{ marginTop: '0.5rem' }}>
+                    <div className="character-card-preview" style={{ marginTop: '0.5rem' }}>
                       <span className="text-s font-medium text-accent uppercase tracking-wide">
                         {preview.label}
                       </span>
@@ -258,7 +258,7 @@ function SortableCharacterCard({
             </div>
           </div>
         </div>
-        <div className="flex gap-4" onClick={(e) => e.stopPropagation()}>
+        <div className="flex gap-4 character-card-menu" onClick={(e) => e.stopPropagation()}>
           {!selectMode && (
           <DropdownMenu
             entityId={character.id}
@@ -1632,7 +1632,7 @@ export default function CharactersPage() {
           if (isSearching) {
             const filtered = chars.filter(matches);
             return (
-              <div className="card mb-6">
+              <div className="card mb-6 character-group-card">
                 <div className="mb-4 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <h3 className="text-xl font-semibold text-primary mb-0">Search Results</h3>
@@ -1714,7 +1714,7 @@ export default function CharactersPage() {
             >
               <div 
                 key={group.id} 
-                className={`card cursor-pointer select-none transition-colors duration-150 hover:bg-gray-100 hover:bg-opacity-10 ${
+                className={`card character-group-card cursor-pointer select-none transition-colors duration-150 hover:bg-gray-100 hover:bg-opacity-10 ${
                   isDragging ? 'border-2 border-dashed border-transparent hover:border-blue-400 hover:bg-blue-50 hover:bg-opacity-20' : ''
                 }`} 
                 style={{ borderLeft: `4px solid ${group.color}` }}
@@ -1837,7 +1837,7 @@ export default function CharactersPage() {
                 <div onClick={(e) => e.stopPropagation()}>
                   <DroppableArea
                     id={`group-${group.id}-content`}
-                    className="min-h-24 rounded-lg p-4 border-2 border-dashed"
+                    className="min-h-24 rounded-lg p-4 border-2 border-dashed character-group-dropzone"
                     style={{
                       backgroundColor: 'var(--bg-tertiary)',
                       borderColor: 'var(--border-secondary)'
@@ -1912,7 +1912,7 @@ export default function CharactersPage() {
           const { ungrouped } = organizeCharacters();
           
           return (
-            <div className="card mb-6">
+            <div className="card mb-6 character-group-card">
               <div className="mb-4">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
@@ -2008,7 +2008,7 @@ export default function CharactersPage() {
               
               <DroppableArea
                 id="ungrouped"
-                className="min-h-24 rounded-lg p-4 border-2 border-dashed"
+                className="min-h-24 rounded-lg p-4 border-2 border-dashed character-group-dropzone"
                 style={{
                   backgroundColor: 'var(--bg-tertiary)',
                   borderColor: 'var(--border-secondary)'

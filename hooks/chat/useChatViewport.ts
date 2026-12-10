@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
-import { HEADER_GAP_PX, HEADER_GAP_COMPACT_PX, INITIAL_HEADER_HEIGHT } from '../../lib/chat/layout';
+import { COMPACT_LAYOUT_QUERY, HEADER_GAP_PX, HEADER_GAP_COMPACT_PX, INITIAL_HEADER_HEIGHT } from '../../lib/chat/layout';
 
-/** Mirrors the @media (min-width: 1500px) / (max-width: 800px) breakpoints in globals.css. */
+/** Mirrors the @media (min-width: 1500px) breakpoint in the stylesheets. */
 const WIDE_SCREEN_MIN_WIDTH = 1500;
-const NARROW_SCREEN_MAX_WIDTH = 800;
+
+const isCompactViewport = () => window.matchMedia(COMPACT_LAYOUT_QUERY).matches;
 
 export interface UseChatViewportOpts {
   headerRef: React.RefObject<HTMLElement | null>;
@@ -17,7 +18,8 @@ export interface UseChatViewportReturn {
   /** Header height plus HEADER_GAP_PX; drives the chat container's `top`. */
   headerHeight: number;
   isWideScreen: boolean;
-  isNarrowScreen: boolean;
+  /** Narrow or short viewport (COMPACT_LAYOUT_QUERY). */
+  isCompactScreen: boolean;
 }
 
 /**
@@ -32,15 +34,15 @@ export function useChatViewport({
 }: UseChatViewportOpts): UseChatViewportReturn {
   const [headerHeight, setHeaderHeight] = useState(INITIAL_HEADER_HEIGHT);
   const [isWideScreen, setIsWideScreen] = useState(false);
-  const [isNarrowScreen, setIsNarrowScreen] = useState(false);
+  const [isCompactScreen, setIsCompactScreen] = useState(false);
 
   const measureHeader = useCallback(() => {
     const el = headerRef.current;
     if (!el) return;
     void el.offsetHeight; // force reflow so the read below reflects pending layout
     const height = el.offsetHeight;
-    const gap = window.innerWidth < NARROW_SCREEN_MAX_WIDTH ? HEADER_GAP_COMPACT_PX : HEADER_GAP_PX;
-    // A hidden header (editing on narrow screens) should reclaim its gap too
+    const gap = isCompactViewport() ? HEADER_GAP_COMPACT_PX : HEADER_GAP_PX;
+    // A hidden header (editing on compact screens) should reclaim its gap too
     const adjusted = height === 0 ? 0 : height + gap;
     setHeaderHeight(prev => (prev === adjusted ? prev : adjusted));
     // Consumed by .notes-modal-sidecar in globals.css
@@ -64,18 +66,18 @@ export function useChatViewport({
   }, []);
 
   useEffect(() => {
-    const checkScreenWidth = () => {
+    const checkScreenSize = () => {
       setIsWideScreen(window.innerWidth >= WIDE_SCREEN_MIN_WIDTH);
-      setIsNarrowScreen(window.innerWidth < NARROW_SCREEN_MAX_WIDTH);
+      setIsCompactScreen(isCompactViewport());
     };
-    checkScreenWidth();
+    checkScreenSize();
 
     let rafId: number | null = null;
     const onResize = () => {
       if (rafId !== null) return;
       rafId = requestAnimationFrame(() => {
         rafId = null;
-        checkScreenWidth();
+        checkScreenSize();
         measureHeader();
       });
     };
@@ -86,5 +88,5 @@ export function useChatViewport({
     };
   }, [measureHeader]);
 
-  return { headerHeight, isWideScreen, isNarrowScreen };
+  return { headerHeight, isWideScreen, isCompactScreen };
 }

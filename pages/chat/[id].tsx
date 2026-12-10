@@ -31,7 +31,6 @@ import { fetchChatSettings } from '../../lib/chat/chatSettings';
 import { safeJson, toErrorDetail, extractErrorFromResponse } from '../../lib/chat/errorUtils';
 import { describeChatError, type ChatErrorCopy } from '../../lib/chat/errorCopy';
 import {
-  CHAT_INPUT_MIN_HEIGHT, CHAT_INPUT_MAX_HEIGHT,
   EDIT_INPUT_MIN_HEIGHT, EDIT_VIEWPORT_MARGIN, editTextareaMaxHeight,
   BOTTOM_PIN_THRESHOLD_PX, TOP_LOAD_THRESHOLD_PX,
   VARIANT_LONG_PRESS_MS,
@@ -137,7 +136,6 @@ export default function ChatSessionPage() {
   const headerRef = useRef<HTMLElement>(null);
   const streamingMessageRef = useRef<string>('');
   const containerRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const editTextareaRef = useRef<HTMLTextAreaElement>(null);
   const streamingAbortController = useRef<AbortController | null>(null);
   const variantAbortController = useRef<AbortController | null>(null);
@@ -179,7 +177,7 @@ export default function ChatSessionPage() {
   const { smoothScrollToBottom, isProgrammaticScroll, stopStreamingFollow, maybeStartStreamingFollow, handleScrollToLatestClick, showScrollToLatest, setShowScrollToLatest, userPinnedBottomRef, skipNextScroll } = scroll;
   const reveal = useStreamReveal();
 
-  const { headerHeight, isWideScreen, isNarrowScreen } = useChatViewport({
+  const { headerHeight, isWideScreen, isCompactScreen } = useChatViewport({
     headerRef,
     isBurgerMenuOpen,
     hasSession: !!session,
@@ -1397,10 +1395,11 @@ export default function ChatSessionPage() {
     };
   }, []);
 
-  // Close burger menu on outside click
+  // Close burger menu on outside click. 'click' rather than 'mousedown' so the backdrop is
+  // still there to receive the click, instead of it falling through to the chat underneath.
   useClickOutside(isBurgerMenuOpen, () => setIsBurgerMenuOpen(false), {
     containerRef: headerRef,
-    eventType: 'mousedown',
+    eventType: 'click',
     escapeToClose: false,
   });
 
@@ -1423,17 +1422,6 @@ export default function ChatSessionPage() {
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isBurgerMenuOpen, showNotesModal, showSummaryModal, showDeleteModal, showErrorModal, isWideScreen]);
-
-  // Auto-resize textarea function
-  const autoResizeTextarea = useCallback(() => {
-    if (!textareaRef.current) return;
-    
-    const textarea = textareaRef.current;
-    // Reset height to auto to get the correct scrollHeight
-    textarea.style.height = 'auto';
-    const newHeight = Math.max(CHAT_INPUT_MIN_HEIGHT, Math.min(textarea.scrollHeight, CHAT_INPUT_MAX_HEIGHT));
-    textarea.style.height = `${newHeight}px`;
-  }, []);
 
   // Commit any displayed variants before sending
   const commitVariantsBeforeSend = async () => {
@@ -2088,10 +2076,6 @@ export default function ChatSessionPage() {
   // Remember this input so we can restore if streaming gets aborted
   lastSentInputRef.current = formattedInput;
   shouldRestoreInputRef.current = true;
-      // Reset textarea height after clearing input
-      if (textareaRef.current) {
-        textareaRef.current.style.height = `${CHAT_INPUT_MIN_HEIGHT}px`;
-      }
     }
     
     setLoading(true);
@@ -2424,7 +2408,7 @@ export default function ChatSessionPage() {
                         ✗ Cancel
                       </button>
                     </div>
-                    <div className="text-xs text-muted mt-1">
+                    <div className="text-xs text-muted mt-1 message-edit-hint">
                       Press Ctrl+Enter to save, Esc to cancel
                     </div>
                   </div>
@@ -2474,14 +2458,13 @@ export default function ChatSessionPage() {
                         <button className="continue-btn" onClick={continueConversation} title="Continue conversation">➡️</button>
                       )}
                       {(!isUser && messageId && shouldShowVariants && variants && variants.length > 0 && generatingVariant !== messageId && !isEditing) ? (
-                        <>
+                        <div className="variant-inline-controls">
+                          {/* Inside the group so it wraps along with the pager */}
                           <span className="variant-separator" />
-                          <div className="variant-inline-controls">
-                            <button className="variant-nav-btn" onClick={() => navigateVariant(messageId, 'prev')} title="Previous variant">←</button>
-                            <span className="variant-counter">{variantCounter}</span>
-                            <button className="variant-nav-btn" onClick={() => navigateVariant(messageId, 'next')} title="Next variant">→</button>
-                          </div>
-                        </>
+                          <button className="variant-nav-btn" onClick={() => navigateVariant(messageId, 'prev')} title="Previous variant">←</button>
+                          <span className="variant-counter">{variantCounter}</span>
+                          <button className="variant-nav-btn" onClick={() => navigateVariant(messageId, 'next')} title="Next variant">→</button>
+                        </div>
                       ) : null}
                     </div>
                   </>
@@ -2493,9 +2476,8 @@ export default function ChatSessionPage() {
   <ChatInput
     input={input} setInput={setInput}
     loading={loading} isStreaming={isStreaming} generatingVariant={generatingVariant}
-    isNarrowScreen={isNarrowScreen} editingMessageIndex={editingMessageIndex}
-    showScrollToLatest={showScrollToLatest} textareaRef={textareaRef}
-    autoResizeTextarea={autoResizeTextarea}
+    isCompactScreen={isCompactScreen} editingMessageIndex={editingMessageIndex}
+    showScrollToLatest={showScrollToLatest}
     onSend={() => handleSend()} onStop={stopStreaming} onScrollToLatest={handleScrollToLatestClick}
   />
       </div>

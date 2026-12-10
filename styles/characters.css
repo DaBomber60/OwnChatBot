@@ -1,0 +1,78 @@
+/* ==========================================================================
+   Characters page (pages/characters/index.tsx)
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  /* Cards nest page → group → drop zone → card, and each level's padding adds up on a phone */
+  .character-group-card,
+  .character-card {
+    padding: var(--space-4);
+  }
+
+  .character-group-dropzone {
+    padding: var(--space-2);
+  }
+
+  /* Picture, name and menu on top, with the preview across the full card width below
+     rather than squeezed into the column beside the picture */
+  .character-card-head {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    column-gap: var(--space-2);
+    align-items: start;
+  }
+
+  .character-card-main,
+  .character-card-identity,
+  .character-card-text {
+    display: contents;
+  }
+
+  .character-card-check,
+  .character-card-handle {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .character-card-avatar {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .character-card-name {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .character-card-profile {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .character-card-preview {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .character-card-menu {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+    position: relative;
+  }
+
+  /* Keeps the card whose menu is open above the cards after it, whose menu cells are positioned too */
+  .character-card:has(.dropdown-menu-trigger-wrap--open) {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* The open menu floats over the card instead of widening its column and crushing the text */
+  .character-card-menu .dropdown-menu-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: max-content;
+    min-width: 12rem;
+  }
+}

@@ -188,17 +188,29 @@
 }
 
 .chat-input-container {
-  padding: var(--space-4);
+  /* Anchors the floating scroll-to-latest button, and lifts it over .chat-messages (z-index 1) */
+  position: relative;
+  z-index: 2;
+  padding: var(--space-3) var(--space-4);
   /* Add safe-area inset so buttons/input are not hidden behind home indicator */
-  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border-primary);
   background-color: var(--bg-secondary);
   flex-shrink: 0;
 }
 
+.chat-input-row {
+  display: flex;
+  align-items: flex-end; /* keeps the send button beside the last line as the draft grows */
+  gap: var(--space-3);
+}
+
 .chat-input {
+  min-width: 0;
   min-height: var(--chat-input-min-height);
   max-height: var(--chat-input-max-height);
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
   resize: none;
   margin-bottom: 0 !important;
   background-color: var(--bg-primary);
@@ -219,17 +231,17 @@
 }
 
 .chat-send-button {
-  height: 48px; /* 80% of 60px */
-  min-height: 48px;
-  align-self: flex-end; /* Position at bottom like before */
+  /* Level with a one-line draft, growing with the textarea up to 48px.
+     ChatInput sets --chat-input-height as it fits the textarea. */
+  --send-size: clamp(var(--chat-input-min-height), var(--chat-input-height, var(--chat-input-min-height)), 48px);
+  width: var(--send-size);
+  height: var(--send-size);
   flex-shrink: 0;
   background: linear-gradient(135deg, var(--primary-dark), var(--primary));
   border: 1px solid var(--primary-dark);
   font-size: 1.2rem;
-  width: 48px; /* Make it square */
   padding: 0;
   transition: all 0.3s ease;
-  margin-bottom: 1px; /* Move button up by 4 pixels */
 }
 
 .chat-send-button:hover {
@@ -292,9 +304,13 @@
   position: absolute;
   top: var(--space-2);
   right: var(--space-2);
+  /* Wraps inside the bubble (variant pager above the buttons) instead of spilling past a short message's edge */
+  max-width: calc(100% - 2 * var(--space-2));
   opacity: 0;
   transition: opacity 0.2s ease;
   display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
   gap: var(--space-1);
   align-items: center;
 }
@@ -530,12 +546,15 @@
   }
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
+/* Phones, and touchscreens of any width (they can't hover to reveal the overlay above):
+   actions get their own always-visible row under the message */
+@media (max-width: 768px), (hover: none) {
   .chat-message-actions {
     position: static;
+    max-width: none;
     opacity: 1;
     margin-top: var(--space-2);
+    row-gap: var(--space-2);
     justify-content: flex-end;
     flex-direction: row;
   }
@@ -545,14 +564,19 @@
     justify-content: flex-start;
     flex-direction: row; /* Reset flex direction for mobile */
   }
-  
-  .message-edit-actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  
+}
+
+@media (max-width: 768px) {
+  /* Side by side rather than stacked, leaving more room for the edit box above the keyboard */
   .message-edit-actions .btn {
-    width: 100%;
+    flex: 1;
+  }
+}
+
+/* Keyboard shortcuts mean nothing on a touchscreen */
+@media (hover: none) {
+  .message-edit-hint {
+    display: none;
   }
 }
 

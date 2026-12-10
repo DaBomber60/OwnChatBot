@@ -1,11 +1,14 @@
 /**
  * Layout measurements shared between the chat page's JS sizing logic and CSS.
- * The height values below are mirrored as custom properties in styles/globals.css
+ * The height values below are mirrored as custom properties in styles/tokens.css
  * (--chat-input-*, --message-edit-*); change both together.
  */
 
-/** Composer textarea auto-resize bounds. Mirrors .chat-input min-height/max-height. */
-export const CHAT_INPUT_MIN_HEIGHT = 80;
+/**
+ * Composer textarea auto-resize bounds. Mirrors .chat-input min-height/max-height.
+ * The minimum is a single line: 24px line height + 2 × 8px padding + 2 × 1px border.
+ */
+export const CHAT_INPUT_MIN_HEIGHT = 42;
 export const CHAT_INPUT_MAX_HEIGHT = 240;
 
 /** Message edit textarea bounds. Mirrors .message-edit-input min-height/max-height. */
@@ -16,8 +19,13 @@ export const EDIT_VIEWPORT_MARGIN = 12;
 
 /** Gap between the chat header and the message container (the header's mb-8). */
 export const HEADER_GAP_PX = 32;
-/** Narrow screens can't spare 32px of empty gutter. */
+/** Compact layouts can't spare 32px of empty gutter. */
 export const HEADER_GAP_COMPACT_PX = 8;
+/**
+ * Narrow screens, and short ones such as a foldable held landscape, get the compact chat layout.
+ * Mirrors the matching @media queries in styles/chat-layout.css and styles/chat-header.css.
+ */
+export const COMPACT_LAYOUT_QUERY = '(max-width: 800px), (max-height: 640px)';
 /** Pre-measurement estimate: 80px header + HEADER_GAP_PX. */
 export const INITIAL_HEADER_HEIGHT = 112;
 

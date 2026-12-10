@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { CHAT_INPUT_MAX_HEIGHT, CHAT_INPUT_MIN_HEIGHT } from '../../lib/chat/layout';
 
 interface ChatInputProps {
   input: string;
@@ -6,11 +7,10 @@ interface ChatInputProps {
   loading: boolean;
   isStreaming: boolean;
   generatingVariant: number | null;
-  isNarrowScreen: boolean;
+  /** Compact layouts hide the composer while a message is being edited. */
+  isCompactScreen: boolean;
   editingMessageIndex: number | null;
   showScrollToLatest: boolean;
-  textareaRef: React.Ref<HTMLTextAreaElement>;
-  autoResizeTextarea: () => void;
   onSend: () => void;
   onStop: () => void;
   onScrollToLatest: () => void;
@@ -18,46 +18,76 @@ interface ChatInputProps {
 
 export function ChatInput({
   input, setInput, loading, isStreaming, generatingVariant,
-  isNarrowScreen, editingMessageIndex, showScrollToLatest,
-  textareaRef, autoResizeTextarea, onSend, onStop, onScrollToLatest,
+  isCompactScreen, editingMessageIndex, showScrollToLatest,
+  onSend, onStop, onScrollToLatest,
 }: ChatInputProps) {
-  // Hidden on narrow screens while editing
-  if (isNarrowScreen && editingMessageIndex !== null) return null;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const hidden = isCompactScreen && editingMessageIndex !== null;
+
+  const fitToDraft = useCallback(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    textarea.style.height = 'auto';
+    // scrollHeight leaves out the border, which border-box sizing counts in the height
+    const border = textarea.offsetHeight - textarea.clientHeight;
+    const height = Math.max(CHAT_INPUT_MIN_HEIGHT, Math.min(textarea.scrollHeight + border, CHAT_INPUT_MAX_HEIGHT));
+    textarea.style.height = `${height}px`;
+    // The send button follows this up to its full size (.chat-send-button)
+    containerRef.current?.style.setProperty('--chat-input-height', `${height}px`);
+  }, []);
+
+  // Covers typing, clearing after a send and restoring the draft of a stopped reply
+  useLayoutEffect(fitToDraft, [input, hidden, fitToDraft]);
+
+  // A rotation or unfold rewraps the draft
+  useEffect(() => {
+    window.addEventListener('resize', fitToDraft);
+    return () => window.removeEventListener('resize', fitToDraft);
+  }, [fitToDraft]);
+
+  if (hidden) return null;
 
   return (
-    <div className="chat-input-container">
-      <div className="flex gap-3">
+    <div className="chat-input-container" ref={containerRef}>
+      <button
+        type="button"
+        className={`chat-scroll-btn${!showScrollToLatest ? ' chat-scroll-btn--hidden' : ''}`}
+        onClick={onScrollToLatest}
+        aria-label="Scroll to latest messages"
+        title="Scroll to latest"
+        disabled={!showScrollToLatest}
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      <div className="chat-input-row">
         <textarea
           ref={textareaRef}
           className="form-textarea chat-input flex-1"
+          rows={1}
+          enterKeyHint="send"
           value={input}
-          onChange={(e) => { setInput(e.target.value); requestAnimationFrame(() => autoResizeTextarea()); }}
+          onChange={(e) => setInput(e.target.value)}
           placeholder="Type your message..."
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); onSend(); } }}
           disabled={loading}
         />
-        <div className="chat-input-buttons">
+        {isStreaming || generatingVariant !== null ? (
+          <button className="btn btn-danger chat-send-button" onClick={onStop} title="Stop" aria-label="Stop">🟥</button>
+        ) : (
           <button
-            className={`btn btn-secondary btn-small chat-scroll-btn${!showScrollToLatest ? ' chat-scroll-btn--hidden' : ''}`}
-            onClick={showScrollToLatest ? onScrollToLatest : undefined}
-            aria-label="Scroll to latest messages"
-            title="Scroll to latest"
-            disabled={!showScrollToLatest}
+            className="btn btn-primary chat-send-button"
+            onClick={onSend}
+            disabled={loading || !input.trim()}
+            title="Send (Shift+Enter for a new line)"
+            aria-label="Send message"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M6 9l6 6 6-6" />
-            </svg>
+            {loading ? '⏳' : '📤'}
           </button>
-          {isStreaming || generatingVariant !== null ? (
-            <button className="btn btn-danger chat-send-button" onClick={onStop} title="Stop">🟥</button>
-          ) : (
-            <button className="btn btn-primary chat-send-button" onClick={onSend} disabled={loading || !input.trim()}>
-              {loading ? '⏳' : '📤'}
-            </button>
-          )}
-        </div>
+        )}
       </div>
-      <div className="text-xs text-muted composer-hint">Press Enter to send, Shift+Enter for new line</div>
     </div>
   );
 }

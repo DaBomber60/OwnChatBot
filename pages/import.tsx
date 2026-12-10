@@ -596,9 +596,9 @@ export default function ImportPage() {
               <div className="bg-info rounded-lg p-4">
                 <h4 className="font-semibold mb-2">Setup Instructions:</h4>
                 <ol className="text-sm space-y-1 mb-4">
-                  <li>1. Set your custom prompt to: <code>&lt;ownchatbot_importer&gt;</code></li>
-                  <li>2. Make your API request from the external tool to the URL below</li>
-                  <li>3. Select what you want to import from the detected data</li>
+                  <li>Set your custom prompt to: <code>&lt;ownchatbot_importer&gt;</code></li>
+                  <li>Make your API request from the external tool to the URL below</li>
+                  <li>Select what you want to import from the detected data</li>
                 </ol>
                 
                 <div className="space-y-3">
