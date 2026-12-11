@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 
 /** Matches .variant-temp-popover width in globals.css. */
 const POPOVER_WIDTH = 280;
 const VIEWPORT_MARGIN = 12;
 /** The popover is centred on the press point and lifted above it. */
 const OFFSET_X = POPOVER_WIDTH / 2;
-const OFFSET_Y = 250;
+/** Space left between the popover's bottom edge and the press point, so the finger doesn't cover it. */
+const PRESS_GAP = 46;
 
 interface VariantTempPopoverProps {
   x: number;
@@ -23,17 +24,25 @@ interface VariantTempPopoverProps {
 export function VariantTempPopover({
   x, y, tempValue, setTempValue, model, setModel, modelOptions, onGenerate, onClose,
 }: VariantTempPopoverProps) {
+  const popoverRef = useRef<HTMLDivElement>(null);
+
+  // The height varies (model picker, and phones stack the buttons), so measure it before placing
+  useLayoutEffect(() => {
+    const el = popoverRef.current;
+    if (el) el.style.top = `${Math.max(VIEWPORT_MARGIN, y - el.offsetHeight - PRESS_GAP)}px`;
+  }, [y, modelOptions.length]);
+
   return (
     <div
       className="popover-overlay popover-overlay-backdrop"
       onClick={onClose}
     >
       <div
+        ref={popoverRef}
         className="popover-content variant-temp-popover"
         onClick={(e) => e.stopPropagation()}
         style={{
           left: Math.max(VIEWPORT_MARGIN, Math.min(window.innerWidth - POPOVER_WIDTH - 20, x - OFFSET_X)),
-          top: Math.max(VIEWPORT_MARGIN, y - OFFSET_Y),
         }}
       >
         <div className="variant-temp-header">
@@ -73,7 +82,7 @@ export function VariantTempPopover({
           />
           <span className="variant-temp-range-label">2.0</span>
         </div>
-        <div className="variant-temp-actions">
+        <div className="variant-temp-actions btn-pair">
           <button className="btn btn-secondary btn-small" onClick={onClose}>Cancel</button>
           <button className="btn btn-primary btn-small" onClick={onGenerate}>Generate</button>
         </div>

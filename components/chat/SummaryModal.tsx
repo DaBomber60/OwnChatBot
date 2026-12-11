@@ -57,7 +57,7 @@ export function SummaryModal({
             </button>
           </div>
 
-          <div className="flex gap-3 flex-wrap">
+          <div className="btn-pair">
             <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
             <button className="btn btn-primary" onClick={saveSummary} disabled={savingSummary}>
               {savingSummary ? 'Saving...' : 'Save Summary'}

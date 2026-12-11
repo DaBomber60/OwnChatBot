@@ -58,8 +58,7 @@ export default function UserPromptsManager() {
                 required
               />
             </div>
-            <div className="flex gap-3">
-              <button type="submit" className="btn btn-primary">Add Prompt</button>
+            <div className="btn-pair">
               <button 
                 type="button" 
                 className="btn btn-secondary" 
@@ -71,6 +70,7 @@ export default function UserPromptsManager() {
               >
                 Cancel
               </button>
+              <button type="submit" className="btn btn-primary">Add Prompt</button>
             </div>
           </form>
         ) : (
@@ -134,8 +134,7 @@ export default function UserPromptsManager() {
                       required
                     />
                   </div>
-                  <div className="flex gap-3">
-                    <button type="submit" className="btn btn-primary">Save Changes</button>
+                  <div className="btn-pair">
                     <button 
                       type="button" 
                       className="btn btn-secondary" 
@@ -143,6 +142,7 @@ export default function UserPromptsManager() {
                     >
                       Cancel
                     </button>
+                    <button type="submit" className="btn btn-primary">Save Changes</button>
                   </div>
                 </form>
               ) : (

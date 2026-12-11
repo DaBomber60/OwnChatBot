@@ -15,7 +15,7 @@ interface NotesPanelProps {
 /** Shared footer buttons for both overlay and sidecar variants. */
 function NotesFooter({ hasNotesChanges, cancelNotesChanges, saveNotes, savingNotes, onClose }: Pick<NotesPanelProps, 'hasNotesChanges' | 'cancelNotesChanges' | 'saveNotes' | 'savingNotes' | 'onClose'>) {
   return (
-    <div className="flex gap-3 flex-wrap mb-3">
+    <div className="btn-pair mb-3">
       {hasNotesChanges() ? (
         <>
           <button className="btn btn-secondary" onClick={cancelNotesChanges}>Cancel Changes</button>

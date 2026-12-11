@@ -301,11 +301,12 @@ export function AvatarEditor({
       open
       onClose={locked ? () => {} : close}
       title={title}
-      maxWidth="420px"
+      // Wide enough for Remove picture, Cancel and Save picture on one row
+      maxWidth="460px"
       contentClassName="avatar-editor-modal"
       closeOnOverlayClick={false}
       footer={
-        <>
+        <div className="btn-pair avatar-editor-footer">
           {currentSrc && !image && (
             <button className="btn btn-danger avatar-editor-remove" onClick={remove} disabled={!!busy}>
               {busy === 'removing' ? 'Removing...' : 'Remove picture'}
@@ -315,7 +316,7 @@ export function AvatarEditor({
           <button className="btn btn-primary" onClick={save} disabled={!image || !!busy}>
             {busy === 'saving' ? 'Saving...' : 'Save picture'}
           </button>
-        </>
+        </div>
       }
     >
       {description && <p className="text-sm text-secondary avatar-editor-description">{description}</p>}

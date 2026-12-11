@@ -843,7 +843,7 @@ export default function ImportPage() {
                                   placeholder="Enter group name"
                                 />
                               </div>
-                              <div className="flex items-center justify-between">
+                              <div className="flex items-center justify-between gap-3 stack-on-phone">
                                 <div className="form-group mb-0">
                                   <input 
                                     type="color"
@@ -853,7 +853,19 @@ export default function ImportPage() {
                                     style={{ width: '50px', height: '32px', padding: '2px' }}
                                   />
                                 </div>
-                                <div className="flex gap-2">
+                                <div className="btn-pair">
+                                  <button
+                                    type="button"
+                                    className="btn btn-secondary btn-small"
+                                    onClick={() => {
+                                      setIsCreatingNewGroup(false);
+                                      setNewGroupName('');
+                                      setNewGroupColor('#6366f1');
+                                    }}
+                                    disabled={isCreatingGroupNow}
+                                  >
+                                    Cancel
+                                  </button>
                                   <button
                                     type="button"
                                     className="btn btn-primary btn-small"
@@ -876,18 +888,6 @@ export default function ImportPage() {
                                     disabled={isCreatingGroupNow}
                                   >
                                     {isCreatingGroupNow ? 'Creating…' : 'Create'}
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="btn btn-secondary btn-small"
-                                    onClick={() => {
-                                      setIsCreatingNewGroup(false);
-                                      setNewGroupName('');
-                                      setNewGroupColor('#6366f1');
-                                    }}
-                                    disabled={isCreatingGroupNow}
-                                  >
-                                    Cancel
                                   </button>
                                 </div>
                               </div>
@@ -1055,20 +1055,20 @@ export default function ImportPage() {
                 </div>
               )}
 
-              <div className="flex gap-3">
-                <button 
-                  className="btn btn-primary" 
-                  onClick={handleImport}
-                  disabled={isImporting || (!importOptions.persona && !importOptions.character && !importOptions.chat)}
-                >
-                  {isImporting ? 'Importing...' : 'Import Selected Items'}
-                </button>
-                <button 
-                  className="btn btn-secondary" 
+              <div className="btn-pair">
+                <button
+                  className="btn btn-secondary"
                   onClick={resetImport}
                   disabled={isImporting}
                 >
                   Cancel
+                </button>
+                <button
+                  className="btn btn-primary"
+                  onClick={handleImport}
+                  disabled={isImporting || (!importOptions.persona && !importOptions.character && !importOptions.chat)}
+                >
+                  {isImporting ? 'Importing...' : 'Import Selected Items'}
                 </button>
               </div>
             </div>

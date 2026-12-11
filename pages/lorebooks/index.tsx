@@ -132,12 +132,12 @@ export default function LorebooksPage() {
               />
               <small className="lore-field-hint">For your reference; not sent to the AI.</small>
             </div>
-            <div className="flex gap-3">
-              <button type="submit" className="btn btn-primary" disabled={creating || !name.trim()}>
-                {creating ? 'Creating...' : 'Create Lorebook'}
-              </button>
+            <div className="btn-pair">
               <button type="button" className="btn btn-secondary" onClick={resetForm} disabled={creating}>
                 Cancel
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={creating || !name.trim()}>
+                {creating ? 'Creating...' : 'Create Lorebook'}
               </button>
             </div>
           </form>

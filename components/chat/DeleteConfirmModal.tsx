@@ -18,7 +18,7 @@ export function DeleteConfirmModal({ messages, deleteMessageIndex, onConfirm, on
       title="🗑️ Delete Message"
       maxWidth="500px"
       footer={
-        <div className="flex gap-3 justify-center">
+        <div className="btn-pair justify-center">
           <button className="btn btn-secondary" onClick={onCancel}>Cancel</button>
           <button className="btn btn-danger" onClick={onConfirm}>
             Delete {messageCount === 1 ? 'Message' : 'Messages'}

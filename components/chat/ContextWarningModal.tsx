@@ -15,9 +15,9 @@ export function ContextWarningModal({ percentage, onClose, onOpenSummary }: Cont
       title="This chat is nearly too big to fit"
       maxWidth="560px"
       footer={
-        <div className="flex gap-3 justify-center">
-          <button className="btn btn-primary" onClick={onOpenSummary}>Write the story so far</button>
+        <div className="btn-pair justify-center">
           <button className="btn btn-secondary" onClick={onClose}>Not now</button>
+          <button className="btn btn-primary" onClick={onOpenSummary}>Write the story so far</button>
         </div>
       }
     >

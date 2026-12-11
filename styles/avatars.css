@@ -69,10 +69,8 @@
 }
 
 /* Picture editor modal */
-.avatar-editor-modal .modal-footer {
-  display: flex;
+.avatar-editor-footer {
   justify-content: flex-end;
-  gap: var(--space-3);
 }
 
 .avatar-editor-remove {
@@ -223,12 +221,8 @@
   min-height: 5rem;
 }
 
-@media (max-width: 480px) {
-  .avatar-editor-modal .modal-footer {
-    flex-direction: column-reverse;
-    align-items: stretch;
-  }
-
+/* Phones stack the footer (.btn-pair), leaving Remove picture full width below Cancel */
+@media (max-width: 640px) {
   .avatar-editor-remove {
     margin-right: 0;
   }

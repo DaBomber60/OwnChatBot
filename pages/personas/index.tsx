@@ -175,8 +175,7 @@ export default function PersonasPage() {
                 required
               />
             </div>
-            <div className="flex gap-3">
-              <button type="submit" className="btn btn-primary">Create Persona</button>
+            <div className="btn-pair">
               <button 
                 type="button" 
                 className="btn btn-secondary" 
@@ -189,6 +188,7 @@ export default function PersonasPage() {
               >
                 Cancel
               </button>
+              <button type="submit" className="btn btn-primary">Create Persona</button>
             </div>
           </form>
         ) : (
@@ -375,8 +375,7 @@ export default function PersonasPage() {
                         />
                       </div>
                     </div>
-                    <div className="flex gap-3 mt-2">
-                      <button type="submit" className="btn btn-primary">Save Changes</button>
+                    <div className="btn-pair mt-2">
                       <button 
                         type="button" 
                         className="btn btn-secondary" 
@@ -384,6 +383,7 @@ export default function PersonasPage() {
                       >
                         Cancel
                       </button>
+                      <button type="submit" className="btn btn-primary">Save Changes</button>
                     </div>
                   </form>
                 ) : expandedId === p.id ? (
@@ -418,7 +418,7 @@ export default function PersonasPage() {
           title="🗑️ Delete Personas"
           maxWidth="500px"
           footer={
-            <div className="flex gap-3 justify-center">
+            <div className="btn-pair justify-center">
               <button
                 className="btn btn-secondary"
                 onClick={() => setShowBulkDeleteModal(false)}

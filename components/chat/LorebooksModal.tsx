@@ -65,12 +65,12 @@ export function LorebooksModal({ sessionId, onClose }: LorebooksModalProps) {
       title="📖 Chat Lorebooks"
       maxWidth="560px"
       footer={
-        <>
+        <div className="btn-pair">
           <button className="btn btn-secondary" onClick={onClose} disabled={saving}>Cancel</button>
           <button className="btn btn-primary" onClick={save} disabled={!dirty || saving}>
             {saving ? 'Saving...' : 'Save'}
           </button>
-        </>
+        </div>
       }
     >
       <p className="text-sm text-secondary mb-4">

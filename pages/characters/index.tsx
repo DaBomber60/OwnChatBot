@@ -482,8 +482,7 @@ function SortableCharacterCard({
                 </div>
                 <CharacterLorebooksField ref={loreFieldRef} characterId={character.id} />
               </div>
-              <div className="flex flex-col sm:flex-row gap-3 mt-2">
-                <button type="submit" className="btn btn-primary">Save Changes</button>
+              <div className="btn-pair mt-2">
                 <button 
                   type="button" 
                   className="btn btn-secondary" 
@@ -491,6 +490,7 @@ function SortableCharacterCard({
                 >
                   Cancel
                 </button>
+                <button type="submit" className="btn btn-primary">Save Changes</button>
               </div>
             </form>
           ) : expandedId === character.id ? (
@@ -1529,10 +1529,7 @@ export default function CharactersPage() {
                 <button type="button" className="btn btn-secondary" onClick={() => setIsGeneratingMode(true)}>Adjust Generation</button>
               </div>
             )}
-            <div className="flex flex-col sm:flex-row gap-3">
-              {(!isGeneratingMode || generationPhase === 'generated') && (
-                <button type="submit" className="btn btn-primary">Save Character</button>
-              )}
+            <div className="btn-pair">
               <button 
                 type="button" 
                 className="btn btn-secondary" 
@@ -1544,6 +1541,9 @@ export default function CharactersPage() {
               >
                 Cancel
               </button>
+              {(!isGeneratingMode || generationPhase === 'generated') && (
+                <button type="submit" className="btn btn-primary">Save Character</button>
+              )}
             </div>
           </form>
         ) : (
@@ -1955,8 +1955,8 @@ export default function CharactersPage() {
                 {/* Group creation form - responsive layout */}
                 {isCreatingGroup && (
                   <div className="border rounded-lg p-4 mb-4" style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-primary)' }}>
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-                      <div className="flex-1 w-full sm:w-auto">
+                    <div className="flex items-center gap-3 stack-on-phone">
+                      <div className="flex-1">
                         <input 
                           type="text"
                           className="form-input"
@@ -1981,14 +1981,7 @@ export default function CharactersPage() {
                           style={{ width: '50px', height: '40px', padding: '4px' }}
                         />
                       </div>
-                      <div className="flex gap-2 w-full sm:w-auto">
-                        <button
-                          className="btn btn-primary"
-                          style={{ padding: '8px 16px', fontSize: '14px' }}
-                          onClick={(e) => createGroup(e as any)}
-                        >
-                          Create
-                        </button>
+                      <div className="btn-pair">
                         <button
                           className="btn btn-secondary"
                           style={{ padding: '8px 16px', fontSize: '14px' }}
@@ -1999,6 +1992,13 @@ export default function CharactersPage() {
                           }}
                         >
                           Cancel
+                        </button>
+                        <button
+                          className="btn btn-primary"
+                          style={{ padding: '8px 16px', fontSize: '14px' }}
+                          onClick={(e) => createGroup(e as any)}
+                        >
+                          Create
                         </button>
                       </div>
                     </div>
@@ -2109,7 +2109,7 @@ export default function CharactersPage() {
           title="🗑️ Delete Characters"
           maxWidth="500px"
           footer={
-            <div className="flex gap-3 justify-center">
+            <div className="btn-pair justify-center">
               <button
                 className="btn btn-secondary"
                 onClick={() => setShowBulkDeleteModal(false)}

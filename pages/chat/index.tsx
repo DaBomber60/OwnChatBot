@@ -613,7 +613,7 @@ export default function ChatIndexPage() {
           title="🗑️ Delete Chats"
           maxWidth="500px"
           footer={
-            <div className="flex gap-3 justify-center">
+            <div className="btn-pair justify-center">
               <button
                 className="btn btn-secondary"
                 onClick={() => setShowBulkDeleteModal(false)}
@@ -649,7 +649,7 @@ export default function ChatIndexPage() {
           onClose={closeDescriptionModal}
           title={descriptionText.trim() ? 'Edit Description' : 'Add Description'}
           footer={
-            <div className="flex gap-3">
+            <div className="btn-pair">
               <button 
                 className="btn btn-secondary" 
                 onClick={closeDescriptionModal}

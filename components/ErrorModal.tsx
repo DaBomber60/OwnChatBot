@@ -34,9 +34,9 @@ export function ErrorModal({ error, onClose, sessionId, devMode, onRetry }: Erro
       title={error.title}
       maxWidth="560px"
       footer={
-        <div className="flex gap-3 justify-center">
-          {onRetry && <button className="btn btn-primary" onClick={onRetry}>Retry</button>}
+        <div className="btn-pair justify-center">
           <button className={onRetry ? 'btn btn-secondary' : 'btn btn-primary'} onClick={onClose}>Close</button>
+          {onRetry && <button className="btn btn-primary" onClick={onRetry}>Retry</button>}
         </div>
       }
     >

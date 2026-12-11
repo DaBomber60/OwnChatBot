@@ -1797,7 +1797,7 @@ export default function SettingsPage() {
         maxWidth="480px"
         footer={
           showPasswordSection ? (
-            <div className="flex gap-3 justify-center">
+            <div className="btn-pair justify-center">
               <button className="btn btn-secondary" onClick={() => { setShowPasswordSection(false); setPasswordError(''); }}>
                 Back
               </button>
@@ -1863,7 +1863,7 @@ export default function SettingsPage() {
           title="☠️ Confirm Deletion"
           maxWidth="520px"
           footer={
-            <div className="flex gap-3 justify-center">
+            <div className="btn-pair justify-center">
               <button className="btn btn-secondary" onClick={closePurgeModal} disabled={purging}>
                 Cancel
               </button>
@@ -1923,18 +1923,20 @@ export default function SettingsPage() {
           <span className="settings-savebar__dot" />
           {isDirty ? 'Unsaved changes' : 'All changes saved'}
         </span>
-        {isDirty && (
-          <button className="btn btn-secondary btn-small" onClick={handleDiscard} disabled={saving}>
-            Discard
+        <div className="btn-pair">
+          {isDirty && (
+            <button className="btn btn-secondary btn-small" onClick={handleDiscard} disabled={saving}>
+              Discard
+            </button>
+          )}
+          <button
+            className={`btn btn-primary btn-small ${!isDirty || saving ? 'btn-disabled-muted' : ''}`}
+            onClick={handleSave}
+            disabled={!isDirty || saving}
+          >
+            {saving ? 'Saving...' : 'Save'}
           </button>
-        )}
-        <button
-          className={`btn btn-primary btn-small ${!isDirty || saving ? 'btn-disabled-muted' : ''}`}
-          onClick={handleSave}
-          disabled={!isDirty || saving}
-        >
-          {saving ? 'Saving...' : 'Save'}
-        </button>
+        </div>
       </div>
     </>
   );

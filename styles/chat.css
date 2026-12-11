@@ -492,10 +492,9 @@
   box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
 }
 
+/* .btn-pair handles the layout; edits just use a tighter gap */
 .message-edit-actions {
-  display: flex;
   gap: var(--space-2);
-  align-items: center;
 }
 
 /* Message variant controls */
@@ -570,7 +569,7 @@
 }
 
 @media (max-width: 768px) {
-  /* Side by side rather than stacked, leaving more room for the edit box above the keyboard */
+  /* Equal halves on tablets; phones stack them full width (.btn-pair) */
   .message-edit-actions .btn {
     flex: 1;
   }

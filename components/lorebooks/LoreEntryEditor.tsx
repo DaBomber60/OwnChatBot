@@ -219,12 +219,12 @@ export function LoreEntryEditor({ lorebookId, isGlobal, entry, loreLimit, onSave
         </div>
       </div>
 
-      <div className="flex gap-3">
-        <button type="submit" className="btn btn-primary" disabled={!canSave}>
-          {saving ? 'Saving...' : entry ? 'Save Changes' : 'Add Entry'}
-        </button>
+      <div className="btn-pair">
         <button type="button" className="btn btn-secondary" onClick={onCancel} disabled={saving}>
           Cancel
+        </button>
+        <button type="submit" className="btn btn-primary" disabled={!canSave}>
+          {saving ? 'Saving...' : entry ? 'Save Changes' : 'Add Entry'}
         </button>
       </div>
     </form>

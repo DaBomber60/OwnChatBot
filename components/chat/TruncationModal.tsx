@@ -26,9 +26,9 @@ export function TruncationModal({ info, onClose, onOpenSummary }: TruncationModa
       title="Truncation is active"
       maxWidth="560px"
       footer={
-        <div className="flex gap-3 justify-center">
-          <button className="btn btn-primary" onClick={onOpenSummary}>Write a summary</button>
+        <div className="btn-pair justify-center">
           <button className="btn btn-secondary" onClick={onClose}>Close</button>
+          <button className="btn btn-primary" onClick={onOpenSummary}>Write a summary</button>
         </div>
       }
     >

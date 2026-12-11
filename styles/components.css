@@ -617,6 +617,17 @@
 .button-container { display: flex; flex-direction: column; gap: 12px; }
 @media (min-width: 640px) { .button-container { flex-direction: row; } }
 
+/* Confirm/cancel pairs (Save/Cancel, Delete/Cancel...). Put the cancel button first in the markup:
+   wider screens show the confirming action on the right, and phones stack both full width with it
+   on top, which is how Apple and Material order rows and stacks. */
+.btn-pair { display: flex; align-items: center; gap: var(--space-3); }
+
+@media (max-width: 640px) {
+  .btn-pair { flex-direction: column-reverse; align-items: stretch; }
+  /* A flex row holding inputs and a .btn-pair stacks too, so the pair gets the full width */
+  .stack-on-phone { flex-direction: column; align-items: stretch; }
+}
+
 .text-xs { font-size: var(--font-size-xs); }
 .text-sm { font-size: var(--font-size-sm); }
 .text-lg { font-size: var(--font-size-lg); }

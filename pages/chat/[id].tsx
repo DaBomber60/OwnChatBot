@@ -2427,20 +2427,20 @@ export default function ChatSessionPage() {
                         }
                       }}
                     />
-                    <div className="message-edit-actions">
-                      <button 
-                        className="btn btn-primary btn-small" 
-                        onClick={saveEditedMessage}
-                        title="Save changes (Ctrl+Enter)"
-                      >
-                        ✓ Save
-                      </button>
-                      <button 
-                        className="btn btn-secondary btn-small" 
+                    <div className="message-edit-actions btn-pair">
+                      <button
+                        className="btn btn-secondary btn-small"
                         onClick={cancelEditingMessage}
                         title="Cancel editing (Esc)"
                       >
                         ✗ Cancel
+                      </button>
+                      <button
+                        className="btn btn-primary btn-small"
+                        onClick={saveEditedMessage}
+                        title="Save changes (Ctrl+Enter)"
+                      >
+                        ✓ Save
                       </button>
                     </div>
                     <div className="text-xs text-muted mt-1 message-edit-hint">

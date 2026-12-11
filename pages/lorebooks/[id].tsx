@@ -180,12 +180,12 @@ export default function LorebookDetailPage() {
               />
               <small className="lore-field-hint">For your reference; not sent to the AI.</small>
             </div>
-            <div className="flex gap-3">
-              <button type="submit" className="btn btn-primary" disabled={savingDetails || !detailsDraft.name.trim()}>
-                {savingDetails ? 'Saving...' : 'Save Changes'}
-              </button>
+            <div className="btn-pair">
               <button type="button" className="btn btn-secondary" onClick={() => setEditingDetails(false)} disabled={savingDetails}>
                 Cancel
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={savingDetails || !detailsDraft.name.trim()}>
+                {savingDetails ? 'Saving...' : 'Save Changes'}
               </button>
             </div>
           </form>
