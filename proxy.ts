@@ -120,7 +120,7 @@ export async function proxy(req: NextRequest) {
   const ok = NextResponse.next();
   attachSecurityHeaders(ok, req);
 
-    // Sliding token renewal: if token is past the halfway point of its lifetime,
+    // Sliding token renewal: once the token is older than TOKEN_RENEWAL_THRESHOLD,
     // mint a fresh token so active users never get hard-logged out.
     const tokenAge = decoded.iat ? (Date.now() / 1000 - decoded.iat) : 0;
     if (tokenAge > TOKEN_RENEWAL_THRESHOLD) {

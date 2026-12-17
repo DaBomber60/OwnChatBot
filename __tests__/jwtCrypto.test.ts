@@ -149,8 +149,8 @@ describe('jwtCrypto', () => {
       expect(TOKEN_LIFETIME).toBe(14 * 24 * 60 * 60);
     });
 
-    it('TOKEN_RENEWAL_THRESHOLD is 7 days in seconds', () => {
-      expect(TOKEN_RENEWAL_THRESHOLD).toBe(7 * 24 * 60 * 60);
+    it('TOKEN_RENEWAL_THRESHOLD is 1 day in seconds', () => {
+      expect(TOKEN_RENEWAL_THRESHOLD).toBe(24 * 60 * 60);
     });
   });
 });

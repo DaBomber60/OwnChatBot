@@ -11,7 +11,9 @@ import { b64urlToUint8Array, toBase64Url, strToB64url, b64urlToStr } from './bas
 // Token lifetime constants (seconds)
 // ---------------------------------------------------------------------------
 export const TOKEN_LIFETIME = 14 * 24 * 60 * 60; // 14 days
-export const TOKEN_RENEWAL_THRESHOLD = 7 * 24 * 60 * 60; // renew when >7 days old
+// Safari caps cookies set by fetch responses to 7 days when they come from a different IP than the
+// page load (e.g. Cloudflare's multiple edge IPs), so renewal must happen well inside that window.
+export const TOKEN_RENEWAL_THRESHOLD = 24 * 60 * 60; // renew when >1 day old
 
 // ---------------------------------------------------------------------------
 // HMAC key import (shared between sign & verify)
